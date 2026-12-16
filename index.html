@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-  <title>SBIOR 校園冒險大富翁 V5.0（學生遊玩版）</title>
+  <title>SBIOR 校園冒險大富翁 V5.0</title>
   <style>
 :root {
   --paper-milk: #FFFDF7;
@@ -8528,18 +8528,18 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
   45%, 55% { transform: scale(1.15) rotate(24deg); opacity: 1; }
 }
 
-/* Layer 08: 上方大型奶油木質遊戲標題牌＋跳動立體雙骰＋副標膠囊 */
+/* Layer 08: A 標題區—手繪弧形奶油縫線木質標題牌（純淨「SBIOR 校園冒險大富翁」，無學生版字樣！） */
 .ts-layer-title {
   position: absolute;
-  top: clamp(2px, 0.6vh, 12px);
+  top: clamp(4px, 0.9vh, 16px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 0.6vh, 8px);
-  width: min(1180px, 64vw);
+  gap: clamp(3px, 0.5vh, 7px);
+  width: min(1040px, 66vw);
   pointer-events: none;
 }
 
@@ -8551,24 +8551,89 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
   width: 100%;
 }
 
-.ts-exact-title-img {
-  width: min(100%, 960px);
-  max-height: 20.5vh;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(74, 42, 18, 0.26));
+.ts-arch-signboard {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 780px);
+  min-height: clamp(64px, 10.6vh, 118px);
+  padding: clamp(10px, 1.5vh, 18px) clamp(48px, 5.2vw, 76px);
+  filter: drop-shadow(0 6px 12px rgba(92, 52, 24, 0.28));
+}
+
+.ts-arch-sign-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ts-arch-title-text {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(24px, 3.65vw, 56px);
+  font-weight: 900;
+  color: #46210C;
+  letter-spacing: clamp(1px, 0.16vw, 3px);
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 rgba(255, 252, 238, 0.92),
+    0 3px 6px rgba(112, 67, 41, 0.16);
+  transform: translateY(-2px);
 }
 
 .ts-title-dice-img {
   position: absolute;
-  left: clamp(-74px, -6.2vw, -46px);
-  top: clamp(2px, 1.2vh, 14px);
-  width: clamp(68px, 8.6vw, 140px);
+  left: clamp(-24px, -1.6vw, 8px);
+  top: clamp(2px, 1vh, 12px);
+  width: clamp(66px, 8.2vw, 132px);
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 4px 6px rgba(84, 59, 44, 0.28));
   animation: tsDiceFloat 3.6s ease-in-out infinite;
   will-change: transform;
+  z-index: 3;
+}
+
+.ts-title-maple {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: clamp(46px, 5.4vw, 84px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(84, 59, 44, 0.30));
+}
+.ts-title-maple.is-l { left: clamp(-14px, -1.2vw, -4px); transform: translateY(-54%) rotate(-15deg); }
+.ts-title-maple.is-r { right: clamp(-14px, -1.2vw, -4px); transform: translateY(-54%) rotate(16deg); }
+
+.ts-subtitle-pill {
+  position: relative;
+  z-index: 2;
+  margin-top: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(5px, 0.78vh, 9px) clamp(20px, 2.5vw, 38px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FDEAC4 100%);
+  border: clamp(2.6px, 0.25vw, 3.6px) solid #704329;
+  box-shadow:
+    0 3.5px 0 rgba(112, 67, 41, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  font-size: clamp(13px, 1.42vw, 21px);
+  font-weight: 900;
+  color: #4E2B16;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.ts-subtitle-star {
+  color: #F5A04A;
+  font-size: 1.12em;
+  text-shadow: 0 1px 0 #704329;
 }
 
 @keyframes tsDiceFloat {
@@ -8668,6 +8733,20 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
 .ts-fg-tuft.f-r1 { right: -12px; animation-delay: 0.6s; }
 .ts-fg-tuft.f-r2 { right: 8vw; height: clamp(34px, 5.8vh, 62px); animation-delay: 1.8s; }
 
+.ts-fg-ground-leaf {
+  position: absolute;
+  bottom: clamp(4px, 0.9vh, 14px);
+  width: clamp(22px, 2.2vw, 34px);
+  height: auto;
+  object-fit: contain;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 3px rgba(112, 67, 41, 0.25));
+}
+.ts-fg-ground-leaf.gl1 { left: 10.5vw; transform: rotate(-28deg); }
+.ts-fg-ground-leaf.gl2 { left: 26.5vw; bottom: clamp(54px, 8vh, 88px); width: clamp(18px, 1.8vw, 28px); transform: rotate(24deg); }
+.ts-fg-ground-leaf.gl3 { right: 26vw; bottom: clamp(56px, 8.2vh, 90px); width: clamp(18px, 1.8vw, 28px); transform: rotate(-18deg); }
+.ts-fg-ground-leaf.gl4 { right: 10.8vw; transform: rotate(32deg); }
+
 @keyframes tsGrassSway {
   0%, 100% { transform: rotate(0deg) skewX(0deg); }
   50%      { transform: rotate(1.4deg) skewX(1.2deg); }
@@ -8694,10 +8773,10 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
 }
 
 /* 嚴格對齊設計指南 C 區構圖：左兩位、右兩位與中央「開始冒險」同處互動主操作區 */
-.ts-char-actor[data-actor="boy1"]  { left: clamp(12px, 2.8vw, 52px);     bottom: clamp(72px, 11.8vh, 130px); z-index: 5; }
-.ts-char-actor[data-actor="girl1"] { left: clamp(118px, 14.2vw, 252px);  bottom: clamp(64px, 10.2vh, 112px); z-index: 6; }
-.ts-char-actor[data-actor="boy2"]  { right: clamp(118px, 14.2vw, 252px); bottom: clamp(66px, 10.6vh, 116px); z-index: 6; }
-.ts-char-actor[data-actor="girl2"] { right: clamp(12px, 2.6vw, 48px);    bottom: clamp(64px, 10.2vh, 112px); z-index: 5; }
+.ts-char-actor[data-actor="boy1"]  { left: clamp(18px, 3.6vw, 66px);     bottom: clamp(72px, 11.6vh, 128px); z-index: 5; }
+.ts-char-actor[data-actor="girl1"] { left: clamp(122px, 14.8vw, 266px);  bottom: clamp(64px, 10.2vh, 114px); z-index: 6; }
+.ts-char-actor[data-actor="boy2"]  { right: clamp(122px, 14.8vw, 266px); bottom: clamp(66px, 10.6vh, 118px); z-index: 6; }
+.ts-char-actor[data-actor="girl2"] { right: clamp(18px, 3.4vw, 62px);    bottom: clamp(64px, 10.2vh, 114px); z-index: 5; }
 
 .ts-char-shadow {
   position: absolute;
@@ -8990,7 +9069,7 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
 .ts-mini-tree-step.is-current { opacity: 1; transform: scale(1.08); }
 
 .ts-mini-tree-step img {
-  height: clamp(22px, 3.1vh, 34px);
+  height: clamp(26px, 3.8vh, 42px);
   width: auto;
   object-fit: contain;
 }
@@ -23230,8 +23309,8 @@ class CharacterAnimationManager {
         : actor.behaviorPool;
       const pick = pool[Math.floor(Math.random() * pool.length)] || 'wave';
       const dur = pick === 'walk' ? 1650 : (pick === 'jump' ? 950 : (pick === 'read' ? 2400 : 1850));
-      const bubble = Math.random() < 0.38;
-      this.triggerState(actor, pick, dur, bubble);
+      // 保持繪本畫面潔淨，對話泡泡只在點擊角色互動或歡呼時彈出
+      this.triggerState(actor, pick, dur, false);
 
       // 四位角色錯開 4.5s ~ 11.5s 隨機週期，絕不整齊同時動作
       const nextGap = (this.animMode === 'simple' ? 7500 : 4800) + Math.floor(Math.random() * 6400);
@@ -23752,10 +23831,11 @@ class TitleScreenController {
 
   ensureDOM() {
     if (this.overlayEl) return;
-    const isStudent = !!this.ctx.isStudentMode;
-    const titleLabel = isStudent ? 'SBIOR 校園冒險大富翁（學生版）' : 'SBIOR 校園冒險大富翁（教師版）';
+    const titleLabel = 'SBIOR 校園冒險大富翁';
     const mapleL = V5_VISUAL_ASSETS.mapleLeaf || (TITLE_SCREEN_ASSETS.leaves && TITLE_SCREEN_ASSETS.leaves[0]) || '';
     const mapleR = V5_VISUAL_ASSETS.mapleLeaf2 || mapleL;
+    const maple3 = (TITLE_SCREEN_ASSETS.leaves && TITLE_SCREEN_ASSETS.leaves[2]) || mapleL;
+    const maple4 = (TITLE_SCREEN_ASSETS.leaves && TITLE_SCREEN_ASSETS.leaves[5]) || mapleR;
     const treeInit = V5_VISUAL_ASSETS.headerMascotTree || (V5_VISUAL_ASSETS.smileTrees && V5_VISUAL_ASSETS.smileTrees[5]) || '';
 
     const overlay = document.createElement('div');
@@ -23776,13 +23856,17 @@ class TitleScreenController {
         <!-- Layer 03B: 陽光光點與草地小蝴蝶 -->
         <div id="tsLayerAmbient" class="ts-layer-ambient" aria-hidden="true"></div>
 
-        <!-- Layer 04: 前景花草灌木微風搖曳層 ＋ 遠景微落葉 -->
+        <!-- Layer 04: 前景花草灌木微風搖曳層 ＋ 落葉草坪點綴 ＋ 遠景微落葉 -->
         <div id="tsLayerLeavesBack" class="ts-layer-leaves-back" aria-hidden="true"></div>
         <div id="tsLayerFgFoliage" class="ts-layer-fg-foliage" aria-hidden="true">
           ${V5_VISUAL_ASSETS.grass1 ? `<img class="ts-fg-tuft f-l1" src="${V5_VISUAL_ASSETS.grass1}" alt="" draggable="false"/>` : ''}
           ${V5_VISUAL_ASSETS.grass2 ? `<img class="ts-fg-tuft f-l2" src="${V5_VISUAL_ASSETS.grass2}" alt="" draggable="false"/>` : ''}
           ${V5_VISUAL_ASSETS.bush1  ? `<img class="ts-fg-tuft f-r1" src="${V5_VISUAL_ASSETS.bush1}" alt="" draggable="false"/>` : ''}
           ${V5_VISUAL_ASSETS.grass2 ? `<img class="ts-fg-tuft f-r2" src="${V5_VISUAL_ASSETS.grass2}" alt="" draggable="false"/>` : ''}
+          ${mapleL ? `<img class="ts-fg-ground-leaf gl1" src="${mapleL}" alt="" draggable="false"/>` : ''}
+          ${maple3 ? `<img class="ts-fg-ground-leaf gl2" src="${maple3}" alt="" draggable="false"/>` : ''}
+          ${maple4 ? `<img class="ts-fg-ground-leaf gl3" src="${maple4}" alt="" draggable="false"/>` : ''}
+          ${mapleR ? `<img class="ts-fg-ground-leaf gl4" src="${mapleR}" alt="" draggable="false"/>` : ''}
         </div>
 
         <!-- Layer 05: 四位獨立逐幀動畫學生角色（從左右走入畫面＋草地雙層接觸柔影） -->
@@ -23800,26 +23884,36 @@ class TitleScreenController {
         <!-- Layer 07: 前景楓香葉自然飄落粒子系統（6~12 片，不遮臉與按鈕） -->
         <div id="tsLayerLeaves" class="ts-layer-leaves" aria-hidden="true"></div>
 
-        <!-- Layer 08: 上方木質奶油遊戲標題牌＋跳躍立體雙骰 -->
+        <!-- Layer 08: A 標題區—手繪弧形奶油縫線木質標題牌（純淨「SBIOR 校園冒險大富翁」，移除「學生版」字樣） -->
         <div class="ts-layer-title">
           <div class="ts-title-banner-row">
             <img class="ts-title-dice-img" src="${TITLE_SCREEN_ASSETS.titleDicePair}" alt="" aria-hidden="true" draggable="false"/>
-            ${isStudent && TITLE_SCREEN_ASSETS.exactTitleRibbonStudent ? `
-              <img class="ts-exact-title-img" src="${TITLE_SCREEN_ASSETS.exactTitleRibbonStudent}" alt="${titleLabel} — 擲骰子前進・探索冰山・完成你的 SBIOR 故事！" draggable="false"/>
-            ` : `
-              <div class="ts-title-ribbon">
-                ${mapleL ? `<img class="ts-title-maple is-l" src="${mapleL}" alt="" aria-hidden="true" draggable="false"/>` : ''}
-                <span class="ts-title-text">${titleLabel}</span>
-                ${mapleR ? `<img class="ts-title-maple is-r" src="${mapleR}" alt="" aria-hidden="true" draggable="false"/>` : ''}
-              </div>
-            `}
+            <div class="ts-arch-signboard">
+              <svg class="ts-arch-sign-bg" viewBox="0 0 820 128" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tsWoodRibbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFDF8"/>
+                    <stop offset="58%" stop-color="#FFF0D5"/>
+                    <stop offset="100%" stop-color="#F8D8A6"/>
+                  </linearGradient>
+                </defs>
+                <!-- 外層深暖棕粗框＋微弧形繪本木牌 -->
+                <path d="M 38 30 Q 410 2 782 30 Q 804 32 802 64 Q 800 98 776 106 Q 410 82 44 106 Q 20 98 18 64 Q 16 32 38 30 Z"
+                      fill="url(#tsWoodRibbonGrad)" stroke="#704329" stroke-width="7.5" stroke-linejoin="round"/>
+                <!-- 內層溫潤虛線縫線 -->
+                <path d="M 48 40 Q 410 14 772 40 Q 790 42 788 64 Q 786 88 766 95 Q 410 73 54 95 Q 34 88 32 64 Q 30 42 48 40 Z"
+                      fill="none" stroke="#B87642" stroke-width="2.6" stroke-dasharray="10 7" stroke-linecap="round"/>
+              </svg>
+              ${mapleL ? `<img class="ts-title-maple is-l" src="${mapleL}" alt="" aria-hidden="true" draggable="false"/>` : ''}
+              <span class="ts-arch-title-text">${titleLabel}</span>
+              ${mapleR ? `<img class="ts-title-maple is-r" src="${mapleR}" alt="" aria-hidden="true" draggable="false"/>` : ''}
+            </div>
           </div>
-          ${isStudent && TITLE_SCREEN_ASSETS.exactTitleRibbonStudent ? '' : `
           <div class="ts-subtitle-pill">
             <span class="ts-subtitle-star" aria-hidden="true">✦</span>
             <span>擲骰子前進・探索冰山・完成你的 SBIOR 故事！</span>
             <span class="ts-subtitle-star" aria-hidden="true">✦</span>
-          </div>`}
+          </div>
         </div>
 
         <!-- Layer 08: 底部可互動主按鈕與功能列＋左下微笑樹進度 -->
