@@ -2,7 +2,11 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
   <title>SBIOR 校園冒險大富翁 V5.0</title>
   <style>
 :root {
@@ -8333,6 +8337,164 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
   animation: v5ConfirmPulse 1.4s ease-in-out infinite;
 }
 
+/* ============================================================================
+   六、V5.0 平板觸控 ＋ 滑鼠點取雙模操作全面最佳化（iPadOS / Android / 觸控大屏 / 桌機）
+   ============================================================================ */
+html,
+body[data-version="5.0"] {
+  height: 100vh;
+  height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body[data-version="5.0"] {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body[data-version="5.0"] input,
+body[data-version="5.0"] textarea,
+body[data-version="5.0"] select,
+body[data-version="5.0"] [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+body[data-version="5.0"] button,
+body[data-version="5.0"] [role="button"],
+body[data-version="5.0"] .board-tile,
+body[data-version="5.0"] .game-card,
+body[data-version="5.0"] .q4-card,
+body[data-version="5.0"] .v5-flip-card,
+body[data-version="5.0"] .minigame-card,
+body[data-version="5.0"] .cs-char-card,
+body[data-version="5.0"] .card-text-speakable,
+body[data-version="5.0"] .card-art-frame,
+body[data-version="5.0"] .slot-spin-btn,
+body[data-version="5.0"] .ts-start-btn,
+body[data-version="5.0"] .ts-cream-btn,
+body[data-version="5.0"] .ts-char-actor {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+body[data-version="5.0"] img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* 平板單指滑動流暢捲動（不拉動整頁橡皮筋彈跳） */
+body[data-version="5.0"] .v3-log-scroll,
+body[data-version="5.0"] .modal-box,
+body[data-version="5.0"] #appModalBody,
+body[data-version="5.0"] .cs-char-grid,
+body[data-version="5.0"] .album-grid,
+body[data-version="5.0"] .q4-cards-grid {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* 全域觸控／滑鼠即時按壓回饋（手指一碰立刻有視覺反應，小朋友不誤以為沒點到） */
+body[data-version="5.0"] .is-touch-active,
+body[data-version="5.0"] button:active:not(:disabled),
+body[data-version="5.0"] [role="button"]:active {
+  transform: scale(0.965) !important;
+  filter: brightness(0.97);
+}
+
+/* 觸控裝置（iPad / Android 平板 / 觸控大屏）自動放大最小點擊熱區 ≥ 44×44px */
+@media (pointer: coarse) {
+  body[data-version="5.0"] button:not(.v5-audio-tile-btn):not(.ts-seg-btn),
+  body[data-version="5.0"] .close-btn,
+  body[data-version="5.0"] .v5-rl-close-btn,
+  body[data-version="5.0"] .v5-flip-close-btn,
+  body[data-version="5.0"] .ts-settings-close {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  body[data-version="5.0"] .v5-audio-tile-btn {
+    min-width: 54px;
+    min-height: 54px;
+  }
+
+  body[data-version="5.0"] .v3-ctrl-btn,
+  body[data-version="5.0"] .v5-bgm-switch-pill,
+  body[data-version="5.0"] .board-cheer-pill,
+  body[data-version="5.0"] .q4-speak-btn {
+    min-height: 38px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  body[data-version="5.0"] .roll-btn-hero,
+  body[data-version="5.0"] #rollDiceBtn {
+    min-height: 54px;
+    font-size: clamp(18px, 2.2vw, 24px);
+  }
+
+  /* 觸控時點擊卡片不會卡在 :hover 浮起狀態 */
+  body[data-version="5.0"] .v5-flip-card.is-facedown:hover,
+  body[data-version="5.0"] .ts-cream-btn:hover,
+  body[data-version="5.0"] .ts-start-btn:hover {
+    transform: none;
+  }
+}
+
+/* 平板直向或窄版視窗（<= 960px）：自動切換可流暢捲動單欄，橫拿直拿都好操作！ */
+@media (max-width: 960px) {
+  html,
+  body[data-version="5.0"] {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    touch-action: pan-y;
+  }
+
+  body[data-version="5.0"] .v3-main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body[data-version="5.0"] .v3-game-grid {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    gap: 12px;
+  }
+
+  body[data-version="5.0"] .v3-board-stage {
+    min-height: 540px;
+    aspect-ratio: 1 / 0.96;
+  }
+
+  body[data-version="5.0"] .v3-right-dashboard {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body[data-version="5.0"] .q4-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  body[data-version="5.0"] .modal-backdrop.is-v5-roulette .modal-box,
+  body[data-version="5.0"] .modal-backdrop.is-v5-flip .modal-box {
+    width: 96vw;
+    height: min(92dvh, 720px);
+  }
+}
+
 
 /* ============================================================================
    SBIOR 校園冒險大富翁 V5.0 — 動態遊戲登入首頁專屬樣式（8 大圖層 / 60FPS GPU）
@@ -8353,7 +8515,10 @@ body[data-version="5.0"] .v5-flip-done-btn.is-ready {
   z-index: 950;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   background: linear-gradient(180deg, var(--ts-sky) 0%, #D8F4FF 34%, var(--ts-grass-light) 100%);
   user-select: none;
   opacity: 1;
@@ -18804,7 +18969,7 @@ function createBoardController(ctx) {
           <div class="flip-inner" data-flip-id="${c.id}">
             ${renderCardHTML(c, ctx, {
               selected: selectedIds.includes(c.id),
-              draggable: true,
+              draggable: !(typeof window !== 'undefined' && 'ontouchstart' in window && navigator.maxTouchPoints > 0),
               showSelectBtn: true,
               selectLabel: isMulti ? '加入選擇' : '選擇配對',
               extraBadge: c.valence === 'conflict' ? '⚡ 衝動分支' : (c.valence === 'positive' ? '🌈 冷靜分支' : '')
@@ -24575,14 +24740,76 @@ function bootSBIORApp() {
   });
   const topArtBtn = document.getElementById('topArtModeBtn');
   if (topArtBtn) topArtBtn.onclick = () => toggleArtMode();
-  // 首次點擊或按鍵自動解鎖 Web Audio 並輕柔淡入背景音樂（符合行動裝置／iPad 瀏覽器規範）
+  // 首次點擊、觸控或按鍵自動解鎖 Web Audio 與 iPadOS/Android 語音合成（雙模滑鼠＋觸控完全支援）
   const firstGestureUnlock = () => {
     audio.unlock();
+    // iOS / iPadOS Safari 需要於首次觸控事件暖機 speechSynthesis
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      }
+    } catch {}
+    window.removeEventListener('touchstart', firstGestureUnlock, true);
     window.removeEventListener('pointerdown', firstGestureUnlock, true);
+    window.removeEventListener('click', firstGestureUnlock, true);
     window.removeEventListener('keydown', firstGestureUnlock, true);
   };
+  window.addEventListener('touchstart', firstGestureUnlock, { capture: true, passive: true });
   window.addEventListener('pointerdown', firstGestureUnlock, true);
+  window.addEventListener('click', firstGestureUnlock, true);
   window.addEventListener('keydown', firstGestureUnlock, true);
+
+  // 全域平板觸控＋滑鼠雙模互動強化：即時按壓回饋、防誤觸長按存圖選單、大圖燈箱下滑關閉
+  let activeTouchEl = null;
+  let lastPointerType = 'mouse';
+  const touchSelector = 'button, [role="button"], .board-tile, .game-card, .q4-card, .v5-flip-card, .minigame-card, .cs-char-card, .ts-char-actor, .card-art-frame';
+  const clearActiveTouch = () => {
+    if (activeTouchEl) {
+      activeTouchEl.classList.remove('is-touch-active');
+      activeTouchEl = null;
+    }
+  };
+  document.addEventListener('pointerdown', (e) => {
+    lastPointerType = e.pointerType || 'mouse';
+    const target = e.target && e.target.closest ? e.target.closest(touchSelector) : null;
+    if (target && !target.disabled) {
+      clearActiveTouch();
+      activeTouchEl = target;
+      activeTouchEl.classList.add('is-touch-active');
+    }
+  }, { passive: true });
+  window.addEventListener('pointerup', clearActiveTouch, { passive: true });
+  window.addEventListener('pointercancel', clearActiveTouch, { passive: true });
+  window.addEventListener('scroll', clearActiveTouch, { capture: true, passive: true });
+
+  // 防止低年級學生在平板長按卡片或按鈕時跳出系統「複製／儲存影像」選單（不影響滑鼠右鍵與輸入框）
+  document.addEventListener('contextmenu', (e) => {
+    if (lastPointerType === 'touch') {
+      const tag = e.target?.tagName;
+      if (!['INPUT', 'TEXTAREA'].includes(tag)) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // 平板大圖燈箱向下輕滑即可輕鬆關閉
+  let lbSwipeStartY = null;
+  document.addEventListener('touchstart', (e) => {
+    if (board.isLightboxOpen && board.isLightboxOpen() && e.touches && e.touches.length === 1) {
+      lbSwipeStartY = e.touches[0].clientY;
+    } else {
+      lbSwipeStartY = null;
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (lbSwipeStartY !== null && e.changedTouches && e.changedTouches.length === 1) {
+      const dy = e.changedTouches[0].clientY - lbSwipeStartY;
+      if (dy > 72 && board.closeImageLightbox) board.closeImageLightbox();
+    }
+    lbSwipeStartY = null;
+  }, { passive: true });
 
   const topBgmBtn = document.getElementById('topBgmBtn');
   if (topBgmBtn) topBgmBtn.onclick = () => {
