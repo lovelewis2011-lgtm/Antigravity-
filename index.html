@@ -8451,48 +8451,173 @@ body[data-version="5.0"] [role="button"]:active {
   }
 }
 
-/* 平板直向或窄版視窗（<= 960px）：自動切換可流暢捲動單欄，橫拿直拿都好操作！ */
-@media (max-width: 960px) {
-  html,
-  body[data-version="5.0"] {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    touch-action: pan-y;
-  }
+/* ============================================================================
+   七、V5.0 純原生「原比例等比舞台縮放引擎」（iPad 4:3 / Air / mini / Android 平板零跑版）
+   不需下載任何外掛或 App，任何尺寸平板皆 100% 鎖定 1366×768 黃金原比例不變形！
+   ============================================================================ */
+html.is-proportional-stage {
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  background: radial-gradient(circle at 50% 45%, #FFF8E6 0%, #F5E2BF 100%) !important;
+}
 
-  body[data-version="5.0"] .v3-main {
-    height: auto !important;
-    overflow: visible !important;
-  }
+body[data-version="5.0"].is-proportional-stage {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 1366px !important;
+  height: 768px !important;
+  min-height: 768px !important;
+  max-height: 768px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  transform-origin: center center !important;
+  box-shadow: 0 12px 42px rgba(92, 56, 28, 0.24);
+  border-radius: 14px;
+}
 
-  body[data-version="5.0"] .v3-game-grid {
-    grid-template-columns: 1fr !important;
-    height: auto !important;
-    gap: 12px;
-  }
+/* 鎖定原比例畫布內所有主結構與彈窗（不受外部小視窗 @media 斷點破壞排版！） */
+body[data-version="5.0"].is-proportional-stage .v5-header {
+  height: 92px !important;
+  max-height: 92px !important;
+  padding: 0 !important;
+}
+body[data-version="5.0"].is-proportional-stage .v5-header-inner {
+  grid-template-columns: minmax(145px, 18fr) minmax(380px, 42fr) minmax(110px, 14fr) minmax(210px, 26fr) !important;
+  gap: 8px !important;
+}
+body[data-version="5.0"].is-proportional-stage .v5-header-left,
+body[data-version="5.0"].is-proportional-stage .v5-header-mascot {
+  display: flex !important;
+}
+body[data-version="5.0"].is-proportional-stage .v5-audio-tile-btn {
+  width: 58px !important;
+  height: 58px !important;
+  font-size: 12px !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: hidden !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-game-grid {
+  grid-template-columns: minmax(0, 61.5fr) minmax(0, 38.5fr) !important;
+  height: 100% !important;
+  gap: 12px !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-board-stage {
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-right-dashboard {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-tip-pill {
+  display: inline-flex !important;
+}
+body[data-version="5.0"].is-proportional-stage .v3-ctrl-btn,
+body[data-version="5.0"].is-proportional-stage .v5-bgm-switch-pill,
+body[data-version="5.0"].is-proportional-stage .board-cheer-pill {
+  min-height: 28px !important;
+}
+body[data-version="5.0"].is-proportional-stage .q4-cards-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
 
-  body[data-version="5.0"] .v3-board-stage {
-    min-height: 540px;
-    aspect-ratio: 1 / 0.96;
-  }
+/* 等比畫布內所有全螢幕覆蓋層與彈窗 100% 鎖定在 1366×768 畫布尺寸（避免用 100vw/100vh 溢界） */
+body[data-version="5.0"].is-proportional-stage #titleScreenOverlay,
+body[data-version="5.0"].is-proportional-stage #tsSettingsBackdrop,
+body[data-version="5.0"].is-proportional-stage #appModal,
+body[data-version="5.0"].is-proportional-stage #introOverlay,
+body[data-version="5.0"].is-proportional-stage #imageLightbox {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 1366px !important;
+  height: 768px !important;
+}
 
-  body[data-version="5.0"] .v3-right-dashboard {
-    height: auto !important;
-    overflow: visible !important;
-  }
+body[data-version="5.0"].is-proportional-stage .modal-backdrop.is-v5-roulette .modal-box {
+  width: 980px !important;
+  height: 720px !important;
+  max-width: 980px !important;
+  max-height: 720px !important;
+}
+body[data-version="5.0"].is-proportional-stage .modal-backdrop.is-v5-flip .modal-box {
+  width: 944px !important;
+  height: 706px !important;
+  max-width: 944px !important;
+  max-height: 706px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-layer-title {
+  width: 900px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-arch-title-text {
+  font-size: 48px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-subtitle-pill {
+  font-size: 18px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-char-actor {
+  height: 194px !important;
+  bottom: 84px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-char-actor[data-actor="boy1"]  { left: 48px !important; bottom: 90px !important; }
+body[data-version="5.0"].is-proportional-stage .ts-char-actor[data-actor="girl1"] { left: 202px !important; bottom: 80px !important; }
+body[data-version="5.0"].is-proportional-stage .ts-char-actor[data-actor="boy2"]  { right: 202px !important; bottom: 82px !important; }
+body[data-version="5.0"].is-proportional-stage .ts-char-actor[data-actor="girl2"] { right: 46px !important; bottom: 80px !important; }
+body[data-version="5.0"].is-proportional-stage .ts-layer-smile-tree {
+  width: 226px !important;
+  right: 40px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-bottom-bar {
+  width: 1220px !important;
+  display: flex !important;
+  gap: 13px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-tree-progress-card {
+  display: inline-flex !important;
+  height: 46px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-cream-btn {
+  height: 46px !important;
+  padding: 0 18px !important;
+  font-size: 17.5px !important;
+}
+body[data-version="5.0"].is-proportional-stage .ts-start-btn {
+  min-width: 390px !important;
+  font-size: 46px !important;
+  padding: 12px 42px !important;
+}
 
-  body[data-version="5.0"] .q4-cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-
-  body[data-version="5.0"] .modal-backdrop.is-v5-roulette .modal-box,
-  body[data-version="5.0"] .modal-backdrop.is-v5-flip .modal-box {
-    width: 96vw;
-    height: min(92dvh, 720px);
-  }
+/* 平板直向時溫柔提示橫放（可點一下隱藏，絕不強迫也絕不遮擋畫面） */
+.v5-portrait-rotate-pill {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 10px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 251, 236, 0.96);
+  border: 2.5px solid #704329;
+  color: #4A2410;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(84, 59, 44, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v5-portrait-rotate-pill.show {
+  display: inline-flex;
 }
 
 
@@ -24810,6 +24935,68 @@ function bootSBIORApp() {
     }
     lbSwipeStartY = null;
   }, { passive: true });
+
+  // === V5.0 純原生「原比例等比舞台縮放引擎」（iPad 4:3 / Air / mini / Android 平板零跑版、免下載外掛） ===
+  if (APP_VERSION === '5.0' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const DESIGN_W = 1366;
+    const DESIGN_H = 768;
+    let portraitDismissed = false;
+    let rotateHintEl = null;
+
+    const ensureRotateHint = () => {
+      if (rotateHintEl) return rotateHintEl;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.id = 'tabletRotateHint';
+      el.className = 'v5-portrait-rotate-pill';
+      el.textContent = '📱 建議橫放平板享受滿版桌遊大畫面！（點此收起）';
+      el.onclick = () => { portraitDismissed = true; el.classList.remove('show'); };
+      document.documentElement.appendChild(el);
+      rotateHintEl = el;
+      return el;
+    };
+
+    const applyProportionalStage = () => {
+      const vv = window.visualViewport;
+      const vw = Math.round(vv ? vv.width : window.innerWidth);
+      const vh = Math.round(vv ? vv.height : window.innerHeight);
+      if (!vw || !vh) return;
+
+      // 當螢幕寬度 < 1260 或高度 < 700（如 iPad 1024×768、iPad Air 1180×820、Android 平板或直向平板）
+      // 自動啟用等比舞台縮放，100% 鎖定 1366×768 黃金原比例，完全不壓扁棋盤與按鈕！
+      const needScale = vw < 1260 || vh < 700;
+      const rootEl = document.documentElement;
+      const bodyEl = document.body;
+
+      if (needScale) {
+        const scale = Math.min(vw / DESIGN_W, vh / DESIGN_H);
+        rootEl.classList.add('is-proportional-stage');
+        bodyEl.classList.add('is-proportional-stage');
+        bodyEl.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(5)})`;
+        bodyEl.dataset.stageScale = scale.toFixed(4);
+      } else {
+        rootEl.classList.remove('is-proportional-stage');
+        bodyEl.classList.remove('is-proportional-stage');
+        bodyEl.style.transform = '';
+        delete bodyEl.dataset.stageScale;
+      }
+
+      // 直向平板顯示柔和可關閉的橫放建議提示
+      const isPortrait = vh > vw * 1.08 && vw <= 1024;
+      if (isPortrait && !portraitDismissed) {
+        ensureRotateHint().classList.add('show');
+      } else if (rotateHintEl) {
+        rotateHintEl.classList.remove('show');
+      }
+    };
+
+    applyProportionalStage();
+    window.addEventListener('resize', applyProportionalStage, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(applyProportionalStage, 120), { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', applyProportionalStage, { passive: true });
+    }
+  }
 
   const topBgmBtn = document.getElementById('topBgmBtn');
   if (topBgmBtn) topBgmBtn.onclick = () => {
