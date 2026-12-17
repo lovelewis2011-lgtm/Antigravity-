@@ -8412,43 +8412,52 @@ body[data-version="5.0"] [role="button"]:active {
   filter: brightness(0.97);
 }
 
-/* 觸控裝置（iPad / Android 平板 / 觸控大屏）自動放大最小點擊熱區 ≥ 44×44px */
-@media (pointer: coarse) {
-  body[data-version="5.0"] button:not(.v5-audio-tile-btn):not(.ts-seg-btn),
-  body[data-version="5.0"] .close-btn,
-  body[data-version="5.0"] .v5-rl-close-btn,
-  body[data-version="5.0"] .v5-flip-close-btn,
-  body[data-version="5.0"] .ts-settings-close {
-    min-height: 44px;
-    min-width: 44px;
-  }
+/* 僅在「平板模式」下啟用觸控大熱區與關閉 hover 殘留（電腦版維持原生精緻比例與滑鼠 hover） */
+body[data-version="5.0"][data-device-mode="tablet"] button:not(.v5-audio-tile-btn):not(.ts-seg-btn),
+body[data-version="5.0"][data-device-mode="tablet"] .close-btn,
+body[data-version="5.0"][data-device-mode="tablet"] .v5-rl-close-btn,
+body[data-version="5.0"][data-device-mode="tablet"] .v5-flip-close-btn,
+body[data-version="5.0"][data-device-mode="tablet"] .ts-settings-close {
+  min-height: 44px;
+  min-width: 44px;
+}
 
-  body[data-version="5.0"] .v5-audio-tile-btn {
-    min-width: 54px;
-    min-height: 54px;
-  }
+body[data-version="5.0"][data-device-mode="tablet"] .v5-audio-tile-btn {
+  min-width: 54px;
+  min-height: 54px;
+}
 
-  body[data-version="5.0"] .v3-ctrl-btn,
-  body[data-version="5.0"] .v5-bgm-switch-pill,
-  body[data-version="5.0"] .board-cheer-pill,
-  body[data-version="5.0"] .q4-speak-btn {
-    min-height: 38px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
+body[data-version="5.0"][data-device-mode="tablet"] .v3-ctrl-btn,
+body[data-version="5.0"][data-device-mode="tablet"] .v5-bgm-switch-pill,
+body[data-version="5.0"][data-device-mode="tablet"] .board-cheer-pill,
+body[data-version="5.0"][data-device-mode="tablet"] .q4-speak-btn {
+  min-height: 36px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
 
-  body[data-version="5.0"] .roll-btn-hero,
-  body[data-version="5.0"] #rollDiceBtn {
-    min-height: 54px;
-    font-size: clamp(18px, 2.2vw, 24px);
-  }
+body[data-version="5.0"][data-device-mode="tablet"] .roll-btn-hero,
+body[data-version="5.0"][data-device-mode="tablet"] #rollDiceBtn {
+  min-height: 54px;
+  font-size: clamp(18px, 2.2vw, 24px);
+}
 
-  /* 觸控時點擊卡片不會卡在 :hover 浮起狀態 */
-  body[data-version="5.0"] .v5-flip-card.is-facedown:hover,
-  body[data-version="5.0"] .ts-cream-btn:hover,
-  body[data-version="5.0"] .ts-start-btn:hover {
-    transform: none;
-  }
+body[data-version="5.0"][data-device-mode="tablet"] .v5-flip-card.is-facedown:hover,
+body[data-version="5.0"][data-device-mode="tablet"] .ts-cream-btn:hover,
+body[data-version="5.0"][data-device-mode="tablet"] .ts-start-btn:hover {
+  transform: none;
+}
+
+body[data-version="5.0"] .v5-device-toggle-pill.is-tablet {
+  background: linear-gradient(180deg, #E2F8E9 0%, #9EE3B4 100%) !important;
+  border-color: #2B7A4B !important;
+  color: #164A2B !important;
+}
+
+body[data-version="5.0"] .ts-cream-btn.is-tablet-on {
+  background: linear-gradient(180deg, #E2F8E9 0%, #9EE3B4 100%) !important;
+  border-color: #2B7A4B !important;
+  color: #164A2B !important;
 }
 
 /* ============================================================================
@@ -9734,6 +9743,7 @@ body[data-version="5.0"].is-proportional-stage .ts-start-btn {
     </div>
     <div class="v3-footer-right">
       <button type="button" id="footerTitleHomeBtn" class="v5-bgm-switch-pill" title="回到動態遊戲登入首頁">🏠 首頁</button>
+      <button type="button" id="footerDeviceModeBtn" class="v5-bgm-switch-pill v5-device-toggle-pill" title="目前為電腦版；點此可切換為平板觸控原比例模式">📱 切換平板版</button>
       <button type="button" id="footerBgmTrackBtn" class="v5-bgm-switch-pill" title="4 首輕音樂自動輪替；點此可立即切換下一首配樂">🎼 1/4 晨曦楓樹道 ▸ 換曲</button>
       <span class="v3-tip-pill">五階段楓香微笑樹 · 200張卡牌庫 · 40/24格切換 · 按 F 全螢幕</span>
       <svg viewBox="0 0 64 26" width="52" height="21" aria-hidden="true">
@@ -24248,6 +24258,10 @@ class TitleScreenController {
                 <svg class="ts-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19" fill="#6E3E22" stroke="#6E3E22" stroke-width="1.5" stroke-linejoin="round"/></svg>
                 <span>繼續遊戲</span>
               </button>
+              <button type="button" class="ts-cream-btn is-compact" id="tsTabletModeBtn" title="網址預設為電腦版；若使用 iPad 或平板操作請點此切換平板觸控模式">
+                <svg class="ts-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.6" fill="#E8F6FF" stroke="#6E3E22" stroke-width="1.9"/><circle cx="18.2" cy="12" r="1.1" fill="#6E3E22"/></svg>
+                <span id="tsTabletModeLabel">平板模式</span>
+              </button>
             </div>
           </div>
         </div>
@@ -24263,6 +24277,13 @@ class TitleScreenController {
         <div class="ts-settings-head">
           <div class="ts-settings-title">⚙️ 遊戲與畫面設定</div>
           <button type="button" class="ts-settings-close" id="tsSettingsCloseBtn" aria-label="關閉設定">✕</button>
+        </div>
+        <div class="ts-set-row">
+          <span>💻／📱 操作裝置模式</span>
+          <div class="ts-set-seg">
+            <button type="button" class="ts-seg-btn" data-device-opt="desktop">💻 電腦版</button>
+            <button type="button" class="ts-seg-btn" data-device-opt="tablet">📱 平板版</button>
+          </div>
         </div>
         <div class="ts-set-row">
           <span>🎵 背景音樂（4 首輪替）</span>
@@ -24368,6 +24389,14 @@ class TitleScreenController {
     this.settingsEl.querySelectorAll('[data-anim-opt]').forEach(b => {
       b.classList.toggle('active', b.dataset.animOpt === this.animMode);
     });
+    const curDev = document.body?.dataset?.deviceMode === 'tablet' ? 'tablet' : 'desktop';
+    this.settingsEl.querySelectorAll('[data-device-opt]').forEach(b => {
+      b.classList.toggle('active', b.dataset.deviceOpt === curDev);
+    });
+    const tabBtn = this.overlayEl?.querySelector('#tsTabletModeBtn');
+    const tabLbl = this.overlayEl?.querySelector('#tsTabletModeLabel');
+    if (tabBtn) tabBtn.classList.toggle('is-tablet-on', curDev === 'tablet');
+    if (tabLbl) tabLbl.textContent = curDev === 'tablet' ? '平板中✓' : '平板模式';
   }
 
   setAnimMode(mode) {
@@ -24444,6 +24473,27 @@ class TitleScreenController {
         this.settingsEl?.classList.add('open');
       };
     }
+
+    const tabModeBtn = ov.querySelector('#tsTabletModeBtn');
+    if (tabModeBtn) {
+      tabModeBtn.onclick = () => {
+        this.audioCtrl.playButtonClick();
+        if (typeof this.callbacks.onToggleDeviceMode === 'function') {
+          this.callbacks.onToggleDeviceMode();
+          this.syncSettingsUI();
+        }
+      };
+    }
+
+    this.settingsEl?.querySelectorAll('[data-device-opt]').forEach(btn => {
+      btn.onclick = () => {
+        this.audioCtrl.playButtonClick();
+        if (typeof this.callbacks.onSetDeviceMode === 'function') {
+          this.callbacks.onSetDeviceMode(btn.dataset.deviceOpt);
+          this.syncSettingsUI();
+        }
+      };
+    });
 
     // 設定彈窗控制
     const sClose = this.settingsEl?.querySelector('#tsSettingsCloseBtn');
@@ -24936,12 +24986,23 @@ function bootSBIORApp() {
     lbSwipeStartY = null;
   }, { passive: true });
 
-  // === V5.0 純原生「原比例等比舞台縮放引擎」（iPad 4:3 / Air / mini / Android 平板零跑版、免下載外掛） ===
+  // === V5.0 裝置模式控制（網址點入預設「💻 電腦版」；點選「📱 平板模式」即啟用原比例等比縮放＋觸控大熱區！） ===
+  let titleScreen = null;
+  let currentDeviceMode = 'desktop';
+  let setDeviceMode = () => {};
+  let toggleDeviceMode = () => {};
+
   if (APP_VERSION === '5.0' && typeof window !== 'undefined' && typeof document !== 'undefined') {
     const DESIGN_W = 1366;
     const DESIGN_H = 768;
     let portraitDismissed = false;
     let rotateHintEl = null;
+
+    // 預設網址進入為「電腦版」；僅在 URL 明確帶 ?device=tablet 時自動開平板模式
+    try {
+      const devParam = new URLSearchParams(window.location.search).get('device');
+      if (devParam === 'tablet') currentDeviceMode = 'tablet';
+    } catch {}
 
     const ensureRotateHint = () => {
       if (rotateHintEl) return rotateHintEl;
@@ -24956,19 +25017,35 @@ function bootSBIORApp() {
       return el;
     };
 
+    const syncDeviceModeButtons = () => {
+      const isTablet = currentDeviceMode === 'tablet';
+      document.body.dataset.deviceMode = currentDeviceMode;
+      const footBtn = document.getElementById('footerDeviceModeBtn');
+      if (footBtn) {
+        footBtn.textContent = isTablet ? '💻 切回電腦版' : '📱 切換平板版';
+        footBtn.classList.toggle('is-tablet', isTablet);
+        footBtn.title = isTablet
+          ? '目前為平板觸控原比例模式；點此切回電腦版'
+          : '目前為電腦版；若使用平板觸控操作，點此切換為平板版';
+      }
+      if (typeof titleScreen !== 'undefined' && titleScreen && titleScreen.syncSettingsUI) {
+        titleScreen.syncSettingsUI();
+      }
+    };
+
     const applyProportionalStage = () => {
       const vv = window.visualViewport;
-      const vw = Math.round(vv ? vv.width : window.innerWidth);
-      const vh = Math.round(vv ? vv.height : window.innerHeight);
+      const vw = Math.round((vv ? vv.width : window.innerWidth) || DESIGN_W);
+      const vh = Math.round((vv ? vv.height : window.innerHeight) || DESIGN_H);
       if (!vw || !vh) return;
 
-      // 當螢幕寬度 < 1260 或高度 < 700（如 iPad 1024×768、iPad Air 1180×820、Android 平板或直向平板）
-      // 自動啟用等比舞台縮放，100% 鎖定 1366×768 黃金原比例，完全不壓扁棋盤與按鈕！
-      const needScale = vw < 1260 || vh < 700;
       const rootEl = document.documentElement;
       const bodyEl = document.body;
+      const isTablet = currentDeviceMode === 'tablet';
 
-      if (needScale) {
+      // 僅在「平板模式」下啟用 1366×768 原比例等比縮放舞台，確保任何尺寸平板絕不跑版；
+      // 電腦版保持原生滿版顯示與滑鼠操作體驗！
+      if (isTablet) {
         const scale = Math.min(vw / DESIGN_W, vh / DESIGN_H);
         rootEl.classList.add('is-proportional-stage');
         bodyEl.classList.add('is-proportional-stage');
@@ -24981,8 +25058,7 @@ function bootSBIORApp() {
         delete bodyEl.dataset.stageScale;
       }
 
-      // 直向平板顯示柔和可關閉的橫放建議提示
-      const isPortrait = vh > vw * 1.08 && vw <= 1024;
+      const isPortrait = isTablet && vh > vw * 1.08 && vw <= 1024;
       if (isPortrait && !portraitDismissed) {
         ensureRotateHint().classList.add('show');
       } else if (rotateHintEl) {
@@ -24990,6 +25066,29 @@ function bootSBIORApp() {
       }
     };
 
+    setDeviceMode = (mode, silent = false) => {
+      const next = mode === 'tablet' ? 'tablet' : 'desktop';
+      currentDeviceMode = next;
+      portraitDismissed = false;
+      syncDeviceModeButtons();
+      applyProportionalStage();
+      if (!silent) {
+        showToast(next === 'tablet'
+          ? '📱 已切換為【平板觸控版】（鎖定原比例不跑版＋觸控大按鈕）！'
+          : '💻 已切回【電腦版】（原生寬螢幕＋滑鼠操作）！');
+      }
+    };
+
+    toggleDeviceMode = () => {
+      audio.unlock();
+      audio.sfx.select();
+      setDeviceMode(currentDeviceMode === 'tablet' ? 'desktop' : 'tablet', false);
+    };
+
+    const footDevBtn = document.getElementById('footerDeviceModeBtn');
+    if (footDevBtn) footDevBtn.onclick = () => toggleDeviceMode();
+
+    syncDeviceModeButtons();
     applyProportionalStage();
     window.addEventListener('resize', applyProportionalStage, { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(applyProportionalStage, 120), { passive: true });
@@ -25150,7 +25249,8 @@ function bootSBIORApp() {
       modalOpen: !!board.getModalState(),
       modalTitle: board.getModalState()?.title || null,
       titleScreenOpen: !!(titleScreen && titleScreen.isOpen),
-      titleAnimMode: titleScreen ? titleScreen.animMode : null
+      titleAnimMode: titleScreen ? titleScreen.animMode : null,
+      deviceMode: currentDeviceMode
     };
     return JSON.stringify(payload);
   };
@@ -25160,7 +25260,6 @@ function bootSBIORApp() {
   };
 
   // V5.0 動態遊戲登入首頁控制器（不影響 V2.0～V4.0）
-  let titleScreen = null;
   if (APP_VERSION === '5.0' && typeof TitleScreenController === 'function') {
     titleScreen = new TitleScreenController(ctx, {
       getTreeProgress: () => (board.getSmileTreeProgress ? board.getSmileTreeProgress() : { treeStage: 1, treePct: 0 }),
@@ -25189,7 +25288,9 @@ function bootSBIORApp() {
       },
       onContinueGame: () => {
         switchTab('board');
-      }
+      },
+      onToggleDeviceMode: () => toggleDeviceMode(),
+      onSetDeviceMode: (mode) => setDeviceMode(mode, false)
     });
     const homeBtn = document.getElementById('footerTitleHomeBtn');
     if (homeBtn) {
@@ -25202,7 +25303,7 @@ function bootSBIORApp() {
   }
 
   // 暴露測試與除錯介面（不影響一般遊玩）
-  window.__SBIOR_APP__ = { state, engine, board, studio, titleScreen, switchTab, toggleArtMode, getAllCards };
+  window.__SBIOR_APP__ = { state, engine, board, studio, titleScreen, setDeviceMode, toggleDeviceMode, switchTab, toggleArtMode, getAllCards };
 
   // 初次渲染
   switchTab(state.activeTab || 'board');
