@@ -23779,9 +23779,9 @@ function createBoardController(ctx) {
 // SBIOR 校園冒險大富翁 V6.0 — 策略卡牌冒險模式核心純邏輯引擎
 // 設計原則：
 // 1. 完整沿用 204 張原始卡牌與 compatibility.js 相容性資料，嚴格保證「單一卡牌實例不重複」不變量
-// 2. 公平六面骰（取消強制故事推進、50% / 90% 保底）
-// 3. 每隊開局受控隨機發 S/B/I/O/R 各 1 張（至少含一組相容關係），手牌上限 8 張、技能卡獨立上限 3 張
-// 4. 3 條公共故事線（基礎／冰山／進階，低年級模式可全基礎），三態相容檢查（playable / explainable / unplayable）
+// 2. 公平六面骰搭配「每 3 次擲骰必觸發 1 次走到公共故事線」保底機制（棋盤故事線最大間距 <= 6 格，保證 1~6 點自然抵達）
+// 3. 每隊開局發 4 張起始手牌：必含 S 情境卡與 B 行為卡各 1 張（且彼此相容），其餘 2 張從核心牌庫隨機抽取；手牌上限 8 張、技能卡獨立上限 3 張
+// 4. 3 條標準公共故事線（S→B→I→O→R），三態相容檢查（playable / explainable / unplayable）
 // 5. 所有個人競賽分數只由合法出牌取得（+1/張），與班級微笑樹協力成長完全分離
 // 6. 無押幣下注、無隨機扣分、無倍數賭博；所有技能須成功發動後才扣除次數
 const V6_CORE_CATS = ['S', 'B', 'I', 'O', 'R'];
@@ -23964,9 +23964,9 @@ function circDist(a, b, total) {
   return Math.min(d, total - d);
 }
 
-// 產生 V6.0 策略棋盤（嚴格配比：SBIOR 抽牌格數量為其他功能格的 2 倍！）
-// - 40 格：SBIOR 27 格（S×5, B×6, I×6, O×5, R×5）vs 其他功能格 13 格（4 地標 + 5 故事線 + 2 交換市場 + 1 技能 + 1 同行）→ 27:13 ≈ 2.08 倍
-// - 24 格：SBIOR 16 格（S×3, B×4, I×3, O×3, R×3）vs 其他功能格 8 格（1 起點 + 1 中庭 + 3 故事線 + 1 交換市場 + 1 技能 + 1 同行）→ 16:8 = 精準 2.00 倍
+// 產生 V6.0 策略棋盤（大幅提高公共故事線踩到機率，且任意相鄰故事線間距 <= 6 格，保證每 3 擲必可用合法 1~6 點走進公共故事線！）
+// - 40 格：STORY 公共故事線 7 格 [4, 9, 15, 21, 27, 33, 38]（最大間距 6 格）＋ 4 地標 ＋ 2 交換市場 ＋ 1 技能 ＋ 1 同行 ＝ 15 格；其餘 25 格全為 SBIOR 核心抽牌格（S/B/I/O/R 各 5 格）
+// - 24 格：STORY 公共故事線 5 格 [4, 9, 14, 19, 23]（最大間距 5 格）＋ 2 地標 ＋ 1 交換市場 ＋ 1 技能 ＋ 1 同行 ＝ 10 格；其餘 14 格全為 SBIOR 核心抽牌格
 function generateV6StrategyBoardTiles(size = 40, rng = Math.random) {
   const total = size === 40 ? 40 : 24;
   const coords = getV6BoardCoords(total);
@@ -23979,24 +23979,24 @@ function generateV6StrategyBoardTiles(size = 40, rng = Math.random) {
     types[20] = 'PLAYGROUND';
     types[30] = 'COURTYARD';
 
-    // 2. 5 個故事線格均勻分散在四條邊（5 格）
-    const storyFixed = [5, 13, 23, 28, 35];
+    // 2. 7 個公共故事線格均勻分散在四條邊（環狀最大間距僅 6 格，任何位置往前 1~6 步必達！）
+    const storyFixed = [4, 9, 15, 21, 27, 33, 38];
     storyFixed.forEach(idx => { types[idx] = 'STORY'; });
 
     // 3. 2 個交換市場、1 個技能格、1 個與我同行（4 格，分散置放）
     const otherFixed = [
-      { idx: 8,  type: 'TRADE' },
-      { idx: 26, type: 'TRADE' },
-      { idx: 16, type: 'SKILL' },
-      { idx: 33, type: 'COMPANION' }
+      { idx: 7,  type: 'TRADE' },
+      { idx: 25, type: 'TRADE' },
+      { idx: 17, type: 'SKILL' },
+      { idx: 35, type: 'COMPANION' }
     ];
     otherFixed.forEach(x => { types[x.idx] = x.type; });
 
-    // 4. 其餘 27 格全數為 SBIOR 核心抽牌格（S×5, B×6, I×6, O×5, R×5 = 27 格，是其他 13 格功能格的 2 倍！）
+    // 4. 其餘 25 格全數為 SBIOR 核心抽牌格（S×5, B×5, I×5, O×5, R×5 = 25 格，完全均衡！）
     const sbiorPool = shuffleList([
       'S', 'S', 'S', 'S', 'S',
-      'B', 'B', 'B', 'B', 'B', 'B',
-      'I', 'I', 'I', 'I', 'I', 'I',
+      'B', 'B', 'B', 'B', 'B',
+      'I', 'I', 'I', 'I', 'I',
       'O', 'O', 'O', 'O', 'O',
       'R', 'R', 'R', 'R', 'R'
     ], rng);
@@ -24020,21 +24020,21 @@ function generateV6StrategyBoardTiles(size = 40, rng = Math.random) {
       }
     }
   } else {
-    // 24 格精簡策略棋盤：16 格 SBIOR vs 8 格其他功能格（精準 2.00 倍！）
+    // 24 格精簡策略棋盤：5 個公共故事線格 [4, 9, 14, 19, 23]（環狀最大間距僅 5 格！）
     types[0] = 'START';
     types[12] = 'COURTYARD';
-    const storyFixed = [4, 15, 21];
+    const storyFixed = [4, 9, 14, 19, 23];
     storyFixed.forEach(idx => { types[idx] = 'STORY'; });
-    types[8] = 'TRADE';
-    types[18] = 'SKILL';
-    types[10] = 'COMPANION';
+    types[6] = 'TRADE';
+    types[16] = 'SKILL';
+    types[21] = 'COMPANION';
 
     const sbiorPool = shuffleList([
       'S', 'S', 'S',
-      'B', 'B', 'B', 'B',
+      'B', 'B', 'B',
       'I', 'I', 'I',
       'O', 'O', 'O',
-      'R', 'R', 'R'
+      'R', 'R'
     ], rng);
     let p = 0;
     for (let i = 1; i < total; i++) {
@@ -24061,9 +24061,43 @@ function generateV6StrategyBoardTiles(size = 40, rng = Math.random) {
   }));
 }
 
-// 公平六面骰（完全無強制推進、無 50%/90% 保底）
+// 公平六面骰
 function rollFairDiceV6(rng = Math.random) {
   return 1 + Math.floor(rng() * 6);
+}
+
+// V6.0 擲骰決策（含「每 3 次投擲骰子必觸發 1 次走到公共故事線」保底機制！）
+// 前 2 次為公平六面骰；若連續 2 次未踩中公共故事線，第 3 次必定擲出前方 1~6 步內通往公共故事線的合法點數！
+function rollDiceForPlayerV6(state, playerIdx, rng = Math.random, forcedValue = null) {
+  const pl = state.players[playerIdx];
+  const tiles = state.boardTiles || [];
+  const total = tiles.length || 40;
+  const pos = Number(pl?.pos || 0);
+  const missed = Number(pl?.rollsSinceStory || 0);
+
+  let dice = forcedValue ? Number(forcedValue) : rollFairDiceV6(rng);
+  let guaranteedStory = false;
+
+  if (!forcedValue && missed >= 2) {
+    const storySteps = [];
+    for (let step = 1; step <= 6; step++) {
+      const idx = (pos + step) % total;
+      if (tiles[idx] && tiles[idx].type === 'STORY') {
+        storySteps.push(step);
+      }
+    }
+    if (storySteps.length > 0) {
+      dice = storySteps[Math.floor(rng() * storySteps.length)];
+      guaranteedStory = true;
+    }
+  }
+
+  const landedIdx = (pos + dice) % total;
+  const landedIsStory = !!(tiles[landedIdx] && tiles[landedIdx].type === 'STORY');
+  if (pl) {
+    pl.rollsSinceStory = landedIsStory ? 0 : (missed + 1);
+  }
+  return { dice, guaranteedStory, landedIdx, landedIsStory };
 }
 
 // 建立一條空白公共故事線（統一使用標準 SBIOR 故事線：S → B → I → O → R）
@@ -24315,7 +24349,7 @@ function createV6StrategyState(opts = {}) {
     audioPrefs: { muted: false, volume: 0.65, bgmEnabled: true, ttsEnabled: true, ttsRate: 0.95 }
   };
 
-  // 建立玩家並進行「受控隨機起始發牌」：每隊 S/B/I/O/R 各 1 張，保證至少 1 組 S↔B 相容！
+  // 建立玩家並進行「開局 4 張手牌」發牌：必含 S 情境卡與 B 行為卡各 1 張（且相容），其餘 2 張從核心牌庫隨機抽取！
   const srcPlayers = players.length > 0
     ? players
     : [
@@ -24325,11 +24359,12 @@ function createV6StrategyState(opts = {}) {
 
   state.players = srcPlayers.map((pl) => {
     const hand = [];
+    // 1. 必發 1 張 S 情境卡
     const sId = drawCardFromDeckV6(state, 'S', rng);
     if (sId) hand.push(sId);
     const sCard = sId && engine ? engine.byId(sId) : null;
 
-    // B 優先挑與 S 相容且在牌庫中的牌，保證開局至少一組相容關係！
+    // 2. 必發 1 張 B 行為卡（優先挑與 S 相容且在牌庫中的牌，保證開局至少一組相容關係！）
     let bId = null;
     if (sCard && engine) {
       const compB = engine.getCompatibleB(sCard).map(c => c.id);
@@ -24338,23 +24373,21 @@ function createV6StrategyState(opts = {}) {
     }
     if (!bId) bId = drawCardFromDeckV6(state, 'B', rng);
     if (bId) hand.push(bId);
-    const bCard = bId && engine ? engine.byId(bId) : null;
 
-    // I 優先挑與 S+B 相容（若有），進一步減少小二開局卡手率
-    let iId = null;
-    if (sCard && bCard && engine) {
-      const compI = engine.getCompatibleI(sCard, bCard).map(c => c.id);
-      const matchInDeck = compI.find(id => state.decks.I.includes(id));
-      if (matchInDeck) iId = takeSpecificFromDeckV6(state, 'I', matchInDeck);
+    // 3. 其他 2 張從 S/B/I/O/R 核心牌庫完全隨機抽取（依各牌庫剩餘張數加權隨機抽牌，保證不重複！）
+    for (let extra = 0; extra < 2; extra++) {
+      const availableCats = V6_CORE_CATS.filter(cat => (state.decks[cat] && state.decks[cat].length > 0));
+      if (availableCats.length === 0) break;
+      const totalRemain = availableCats.reduce((sum, cat) => sum + state.decks[cat].length, 0);
+      let pick = Math.floor(rng() * totalRemain);
+      let chosenCat = availableCats[0];
+      for (const cat of availableCats) {
+        if (pick < state.decks[cat].length) { chosenCat = cat; break; }
+        pick -= state.decks[cat].length;
+      }
+      const extraId = drawCardFromDeckV6(state, chosenCat, rng);
+      if (extraId) hand.push(extraId);
     }
-    if (!iId) iId = drawCardFromDeckV6(state, 'I', rng);
-    if (iId) hand.push(iId);
-
-    // O 與 R
-    const oId = drawCardFromDeckV6(state, 'O', rng);
-    if (oId) hand.push(oId);
-    const rId = drawCardFromDeckV6(state, 'R', rng);
-    if (rId) hand.push(rId);
 
     return {
       name: pl.name,
@@ -24363,10 +24396,11 @@ function createV6StrategyState(opts = {}) {
       score: 0, // 個人／小隊競賽分數（僅由合法出牌取得）
       cardsPlayedCount: 0,
       storiesFinishedCount: 0,
-      hand, // 核心手牌（上限 8）
+      hand, // 核心手牌（開局 4 張，上限 8 張）
       skills: [], // 技能卡（獨立存放上限 3）
       activeSkillUsed: false, // 角色每局 1 次主動能力是否已用
       companion: null, // { npcId, name, badge, remainingSteps, totalSteps, abilityUsed: false }
+      rollsSinceStory: 0, // 距離上次抵達公共故事線已擲骰次數（達 2 時，下 1 擲必進公共故事線！）
       consecutiveBlockedStoryVisits: 0, // 連續抵達故事線無法出牌次數（達 2 次贈 1 次免費市場交換）
       turnExtraPlayLimit: 0, // 本回合由技能卡/輔導主任獲得的額外出牌次數
       turnFreeExplain: false, // 本回合「同理之鏡」光環
@@ -24752,16 +24786,16 @@ const V6_GAME_MASTER_SLIDES = [
   {
     id: 'hand_and_draw',
     artKey: 'think',
-    title: '🃏 手牌抽牌與「公開交換市場」',
-    speech: '開局每隊都會先拿到 S、B、I、O、R 各 1 張共 5 張手牌（保證至少有一組相容！）。核心手牌最多 8 張，超過時由你自己挑選棄牌；技能卡獨立存放最多 3 張！踩到交換格還能和 5 張「公開市場」或其他同意的小隊交換需要的卡牌！',
-    tts: '開局每隊會拿到 S、B、I、O、R 各一張共五張手牌。核心手牌上限八張，超過就由你自己決定棄牌；技能卡獨立存放最多三張！踩到交換格時，可以和公開交換市場或其他同意的隊伍互換卡牌！'
+    title: '🃏 開局 4 張手牌與「公開交換市場」',
+    speech: '開局每隊都會先拿到 4 張手牌：一定會有 S 情境卡和 B 行為卡各 1 張（且保證相容！），另外 2 張隨機發放！核心手牌最多 8 張，超過時由你自己挑選棄牌；技能卡獨立存放最多 3 張！踩到交換格還能和 5 張「公開市場」或其他同意的小隊交換需要的卡牌！',
+    tts: '開局每隊會先拿到四張手牌，一定會有 S 情境卡和 B 行為卡各一張，另外兩張隨機發放！核心手牌上限八張，超過就由你自己決定棄牌；技能卡獨立存放最多三張！踩到交換格時，可以和公開交換市場或其他同意的隊伍互換卡牌！'
   },
   {
     id: 'public_tracks',
     artKey: 'idea',
-    title: '📖 三條公共故事線出牌得分（三態相容燈號）',
-    speech: '棋盤中央有 3 條標準公共故事線（都是 S → B → I → O → R！），而且走到 SBIOR 抽牌格的機會是其他功能格的 2 倍！走到「故事線格」時，自由挑選任一條故事線，最多打出 3 張相容卡牌，每成功打出 1 張就拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出；連兩次無牌可出還會免費送市場交換一次！',
-    tts: '棋盤中央有三條標準公共故事線，都是 S、B、I、O、R！而且走到 SBIOR 抽牌格的機會是其他功能格的兩倍！走到公共故事線格時，可以自由挑選任一條故事線，最多打出三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌；連續兩次無牌可出還會免費送一次市場交換！'
+    title: '📖 三條公共故事線（每 3 擲必進故事線！）',
+    speech: '棋盤中央有 3 條標準公共故事線（都是 S → B → I → O → R！），我們大幅增加了公共故事線格位，而且「每 3 次擲骰子一定會觸發 1 次走到公共故事線」！走到故事線格時，自由挑選任一條故事線，最多打出 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
+    tts: '棋盤中央有三條標準公共故事線，都是 S、B、I、O、R！而且每三次擲骰子，一定會觸發一次走到公共故事線！走到公共故事線格時，可以自由挑選任一條故事線，最多打出三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
   },
   {
     id: 'tree_and_win',
@@ -26214,8 +26248,10 @@ function createV6BoardController(ctx) {
     charCtrl.setPlayerState(cpIdx, 'wave', { prop: '🎲' });
     ctx.audio.sfx.diceRoll();
 
-    // 100% 公平六面骰（無強制推進、無 50% / 90% 保底）
-    const finalRoll = forcedValue || rollFairDiceV6();
+    // 擲骰決策（前 2 次公平六面骰；若連續 2 次未走到公共故事線，第 3 次必觸發走到公共故事線！）
+    const rollOutcome = rollDiceForPlayerV6(ctx.state, cpIdx, Math.random, forcedValue);
+    const finalRoll = rollOutcome.dice;
+    const isStoryPity = rollOutcome.guaranteedStory;
     ctx.state.lastDice = finalRoll;
 
     const [tx, ty] = DICE_FACE_ANGLES[finalRoll] || [0, 0];
@@ -26269,7 +26305,12 @@ function createV6BoardController(ctx) {
 
       isRolling = false;
       const landed = tiles[cp.pos];
-      addLog(`🎲 公平擲出 ${finalRoll} 點，抵達【${landed.name}】！`);
+      if (isStoryPity) {
+        addLog(`🎯 第 3 次擲骰觸發故事線保底！擲出 ${finalRoll} 點直達【${landed.name}】出牌！`);
+        ctx.showToast(`🎯 第 3 擲保底觸發！擲出 ${finalRoll} 點直達公共故事線！`);
+      } else {
+        addLog(`🎲 擲出 ${finalRoll} 點，抵達【${landed.name}】！`);
+      }
       ctx.save();
       renderBoardView();
       charCtrl.triggerTileArrivalReaction(cpIdx, landed.type === 'STORY' ? 'S' : (landed.type === 'SKILL' ? 'O' : landed.type));
@@ -26401,12 +26442,12 @@ function createV6BoardController(ctx) {
     const mandatory = !!opts.mandatory;
     const slideHighlights = {
       welcome: [
-        { title: '🎲 純公平六面骰', desc: '取消強制推進與保底，每一步都靠策略與運氣展開校園冒險！' },
-        { title: '📖 3 條標準公共故事線', desc: '全班合力完成 3 條 S→B→I→O→R 公共故事線，SBIOR 格機會是功能格 2 倍！' },
+        { title: '🎯 每 3 擲必進故事線', desc: '提高故事線格密度，每 3 次投擲骰子一定至少走進 1 次公共故事線！' },
+        { title: '📖 3 條標準公共故事線', desc: '全班合力完成 3 條 S→B→I→O→R 公共故事線，每張合法出牌得 +1 分！' },
         { title: '🔍 卡片隨時放大', desc: '點擊任何卡片上的「🔍 放大」即可開 4K 超大卡並聽語音！' }
       ],
       hand_and_draw: [
-        { title: '🖐️ 核心手牌 5→8 張', desc: '開局拿 S/B/I/O/R 各 1 張（必含相容）；超過 8 張自行選棄。' },
+        { title: '🖐️ 開局 4 張手牌', desc: '必含相容的 S 情境卡與 B 行為卡各 1 張＋隨機 2 張；上限 8 張自選棄牌。' },
         { title: '✨ 技能卡獨立 3 格', desc: '技能卡不占核心手牌空間，發動成功後才會扣除使用次數！' },
         { title: '🏪 公開交換市場', desc: '維持 S/B/I/O/R 各 1 張公開牌，換完立刻補新牌，也能和別隊換！' }
       ],
@@ -26535,7 +26576,7 @@ function createV6BoardController(ctx) {
               </div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 3 條標準 SBIOR 故事線（SBIOR 抽牌格為功能格 2 倍）</span>
+              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 開局 4 張（S+B 各 1 + 隨機 2）｜每 3 擲必進公共故事線</span>
               <button type="button" class="pill-btn ${boardSize === 40 ? 'on' : ''}" data-v6-bsize="40">40 格</button>
               <button type="button" class="pill-btn ${boardSize === 24 ? 'on' : ''}" data-v6-bsize="24">24 格</button>
             </div>
@@ -26646,16 +26687,16 @@ function createV6BoardController(ctx) {
         });
         fresh.introCompleted = true;
         fresh.introVersion = 6;
-        fresh.rulesRevision = 2;
+        fresh.rulesRevision = 3;
         fresh.charactersChosen = true;
         fresh.audioPrefs = { ...ctx.state.audioPrefs };
         Object.assign(ctx.state, fresh);
-        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 S/B/I/O/R 共 5 張起始手牌（勝利目標：${victoryScore} 分）！`);
+        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 4 張起始手牌（S+B 各 1 張＋隨機 2 張），每 3 擲必進公共故事線（目標：${victoryScore} 分）！`);
         ctx.save();
         closeModal(true);
         renderBoardView();
         ctx.audio.sfx.medalFanfare();
-        ctx.audio.speak(`全員就位！每隊已領取五張起始手牌，第一位出發的是${ctx.state.players[0].name}！`);
+        ctx.audio.speak(`全員就位！每隊已領取四張起始手牌，包含情境卡和行為卡各一張！第一位出發的是${ctx.state.players[0].name}！`);
       };
     };
     draw();
@@ -26736,12 +26777,15 @@ function createV6BoardController(ctx) {
               <span class="v6-meta-pill ${ctx.state.finalRoundTriggered ? 'is-final' : ''}">
                 ${ctx.state.finalRoundTriggered ? '🔥 最後一輪衝刺！' : `🏁 第 ${ctx.state.currentRound}${ctx.state.maxRounds > 0 ? `/${ctx.state.maxRounds}` : ''} 回`}
               </span>
+              <span class="v6-meta-pill ${(cp.rollsSinceStory || 0) >= 2 ? 'is-final' : ''}" title="每 3 次擲骰子一定至少走進 1 次公共故事線">
+                ${(cp.rollsSinceStory || 0) >= 2 ? '🎯 本次必進故事線！' : `📖 故事線保底 ${(cp.rollsSinceStory || 0) + 1}/3`}
+              </span>
             </div>
             <div style="font-size:11.5px;font-weight:800;color:#6B4D35;">
-              公平六面骰・抵達抽牌格抽手牌，抵達「📖 公共故事線」最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張相容牌（每張 +1 分）！
+              每 3 次擲骰必走進「📖 公共故事線」，最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張相容牌（每張 +1 分）！
             </div>
           </div>
-          <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>🎲 擲公平骰子！</button>
+          <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>${(cp.rollsSinceStory || 0) >= 2 ? '🎯 必進故事線！' : '🎲 擲骰子前進！'}</button>
         </div>
 
         <div class="v6-tracks-board">
@@ -29262,7 +29306,7 @@ function bootSBIORV6App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 2 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
+        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 3 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
           return parsed;
         }
       }
@@ -29275,7 +29319,7 @@ function bootSBIORV6App() {
       maxRounds: 15,
       juniorMode: true
     });
-    fresh.rulesRevision = 2;
+    fresh.rulesRevision = 3;
     return fresh;
   }
 
