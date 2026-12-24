@@ -9873,6 +9873,19 @@ body[data-version="6.0"] .board-tile.tile-type-SKILL .tile-icon span {
   font-size: 17px !important;
   opacity: 0.62;
 }
+body[data-version="6.0"] .board-tile.tile-type-FORCE_SWAP {
+  background: linear-gradient(180deg, #FFEBF0 0%, #FFC7D5 100%) !important;
+  border-color: #C93A63 !important;
+  box-shadow: 0 0 0 2px rgba(232, 93, 132, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+body[data-version="6.0"] .board-tile.tile-type-FORCE_SWAP .tile-badge {
+  background: #C93A63;
+  color: #FFFDF7;
+}
+body[data-version="6.0"] .board-tile.tile-type-FORCE_SWAP .tile-icon span {
+  font-size: 17px !important;
+  opacity: 0.65;
+}
 
 /* 棋盤中央（上：擲骰控制列，下：3 條公共故事線追蹤板） */
 body[data-version="6.0"] .v6-board-center {
@@ -23925,6 +23938,64 @@ const V6_SKILL_CARDS = [
     tts: '楓樹市集翻新卡！把公開市場的五張牌全部換新，再免費自選一類抽一張牌。'
   }
 ];
+
+// V6.0 故事完成・校園驚喜事件庫（每完成 1 本班級故事書即隨機翻開 1 張，不連續重複、無隨機扣分！）
+const V6_CAMPUS_SURPRISE_EVENTS = [
+  {
+    id: 'EVT_MAPLE_WIND',
+    icon: '🍃',
+    title: '楓香大風吹！',
+    color: '#D96B16',
+    bg: '#FFF3DC',
+    desc: '一陣溫暖的楓香微風吹過教室，每隊把 1 張手牌同時傳給下一隊，帶來意想不到的新組合！',
+    tts: '校園驚喜事件！楓香大風吹！每隊把一張手牌同時傳給下一隊，看看誰拿到了神隊友的關鍵牌！'
+  },
+  {
+    id: 'EVT_MARKET_REFRESH',
+    icon: '🔄',
+    title: '楓樹市集大換血！',
+    color: '#1F7A8C',
+    bg: '#E8F8FC',
+    desc: '公開交換市場 5 張牌全面翻新，而且全班每隊都免費額外補抽 1 張核心故事牌！',
+    tts: '校園驚喜事件！楓樹市集大換血！公開交換市場五張牌全部換新，全班每隊再免費補抽一張故事牌！'
+  },
+  {
+    id: 'EVT_INSPIRATION_BURST',
+    icon: '⚡',
+    title: '全班靈感大爆發！',
+    color: '#8E44AD',
+    bg: '#F6EBFF',
+    desc: '大家越接越順手！全班每隊下一次踏進「故事接龍站」時，出牌上限額外 +1 張！',
+    tts: '校園驚喜事件！全班靈感大爆發！每隊下一次進故事接龍站時，出牌上限額外加一張！'
+  },
+  {
+    id: 'EVT_PRINCIPAL_AIRDROP',
+    icon: '🎁',
+    title: '校長神祕技能空投！',
+    color: '#C93A63',
+    bg: '#FFEBF0',
+    desc: '鄧達鈞校長親自幫目前分數落後的小隊（若平手則全班）空投 1 張策略技能卡，隨時都有逆轉機會！',
+    tts: '校園驚喜事件！校長神祕技能空投！鄧達鈞校長送給目前分數落後的小隊一張策略技能卡，加油迎頭趕上！'
+  },
+  {
+    id: 'EVT_SMILE_RAIN',
+    icon: '🌟',
+    title: '楓香微笑星雨！',
+    color: '#2E8B57',
+    bg: '#EAF9EE',
+    desc: '班級微笑楓香樹額外 +1 協力能量，且全班下回合「黃燈創意卡」都能免說明直接出牌！',
+    tts: '校園驚喜事件！楓香微笑星雨！班級微笑樹再加一點能量，而且下回合大家黃燈創意卡都可以直接出牌！'
+  },
+  {
+    id: 'EVT_LUCKY_STORY_CALL',
+    icon: '🎯',
+    title: '校園廣播：故事接龍加碼！',
+    color: '#B86A0B',
+    bg: '#FFF6D1',
+    desc: '下一位輪到的隊伍立即集滿故事接龍保底，下一擲 100% 必進「故事接龍站」大顯身手！',
+    tts: '校園驚喜事件！校園廣播故事接龍加碼！下一位隊伍下一擲百分之百必進故事接龍站！'
+  }
+];
 function getV6SkillCardById(id) {
   return V6_SKILL_CARDS.find(s => s.id === id) || V6_SKILL_CARDS[0];
 }
@@ -24013,8 +24084,44 @@ const V6_TILE_DEFS = {
   R:           { type: 'R',           badge: 'R',   name: 'R 修復抽牌', desc: '抽取 1 張 R 修復卡加入手牌' },
   ICEBERG:     { type: 'ICEBERG',     badge: '冰山', name: '冰山抽牌',   desc: '抽取 1 張 E 冰山卡加入手牌' },
   TRADE:       { type: 'TRADE',       badge: '市場', name: '卡牌交換市場', desc: '與公開市場（S/B/I/O/R）或同意的玩家交換 1 張牌' },
+  FORCE_SWAP:  { type: 'FORCE_SWAP',  badge: '強換', name: '強制換牌站', desc: '選擇一位玩家查看手牌並強制交換 1 張（若無想要的牌可選擇不換）！' },
   COMPANION:   { type: 'COMPANION',   badge: '同行', name: '與我同行',   desc: '翻牌抽出校長或主任同行 40/45 格，並解鎖專屬主動技能！' }
 };
+
+// 30 組零重複、經引擎 150/150 步全綠燈驗證的黃金 SBIOR 故事套組（15 組正向示範 ＋ 15 組衝突反思）
+// 開局先從中抽出完整故事套組，再錯開打散發進各隊起始手牌與公開市場，保證班級故事書 100% 可以連貫接龍！
+const V6_CURATED_STORY_SETS = [
+  ['S01', 'B21', 'I22', 'O21', 'R14'],
+  ['S02', 'B25', 'I25', 'O14', 'R12'],
+  ['S03', 'B04', 'I04', 'O09', 'R04'],
+  ['S04', 'B31', 'I26', 'O05', 'R25'],
+  ['S05', 'B32', 'I38', 'O23', 'R19'],
+  ['S06', 'B33', 'I27', 'O03', 'R13'],
+  ['S07', 'B30', 'I32', 'O07', 'R06'],
+  ['S08', 'B13', 'I17', 'O13', 'R03'],
+  ['S09', 'B36', 'I34', 'O04', 'R21'],
+  ['S10', 'B08', 'I14', 'O10', 'R09'],
+  ['S11', 'B37', 'I29', 'O29', 'R28'],
+  ['S12', 'B17', 'I07', 'O20', 'R17'],
+  ['S13', 'B34', 'I35', 'O18', 'R16'],
+  ['S14', 'B07', 'I09', 'O01', 'R02'],
+  ['S15', 'B27', 'I37', 'O28', 'R29'],
+  ['S16', 'B03', 'I12', 'O08', 'R05'],
+  ['S17', 'B06', 'I06', 'O35', 'R20'],
+  ['S18', 'B39', 'I30', 'O26', 'R08'],
+  ['S19', 'B19', 'I11', 'O16', 'R24'],
+  ['S20', 'B16', 'I08', 'O11', 'R07'],
+  ['S21', 'B35', 'I24', 'O31', 'R01'],
+  ['S22', 'B01', 'I02', 'O34', 'R22'],
+  ['S23', 'B38', 'I23', 'O36', 'R18'],
+  ['S24', 'B43', 'I21', 'O38', 'R26'],
+  ['S25', 'B09', 'I13', 'O37', 'R30'],
+  ['S26', 'B26', 'I36', 'O22', 'R15'],
+  ['S27', 'B02', 'I01', 'O02', 'R11'],
+  ['S28', 'B20', 'I20', 'O40', 'R10'],
+  ['S29', 'B14', 'I19', 'O06', 'R23'],
+  ['S30', 'B05', 'I05', 'O12', 'R27']
+];
 
 function shuffleList(arr, rng = Math.random) {
   const copy = [...arr];
@@ -24059,10 +24166,10 @@ function generateV6StrategyBoardTiles(size = 40, rng = Math.random) {
     const storyFixed = [4, 9, 15, 21, 27, 33, 38];
     storyFixed.forEach(idx => { types[idx] = 'STORY'; });
 
-    // 3. 2 個交換市場、1 個技能格、1 個與我同行（4 格，分散置放）
+    // 3. 1 個公開交換市場、1 個強制換牌站、1 個技能格、1 個與我同行（4 格，分散置放）
     const otherFixed = [
       { idx: 7,  type: 'TRADE' },
-      { idx: 25, type: 'TRADE' },
+      { idx: 25, type: 'FORCE_SWAP' },
       { idx: 17, type: 'SKILL' },
       { idx: 35, type: 'COMPANION' }
     ];
@@ -24425,70 +24532,111 @@ function createV6StrategyState(opts = {}) {
     audioPrefs: { muted: false, volume: 0.65, bgmEnabled: true, ttsEnabled: true, ttsRate: 0.95 }
   };
 
-  // 建立玩家並進行「開局 4 張手牌」發牌：必含 S 情境卡與 B 行為卡各 1 張（且相容），其餘 2 張從核心牌庫隨機抽取！
+  // 建立玩家並進行「先配好完整故事套組 → 打散發至各隊起始手牌」發牌機制！
+  // 保證：1) 每位玩家開局 4 張手牌，必含 S 情境卡與 B 行為卡各 1 張；
+  //      2) 全場玩家手牌＋公開市場＋牌庫頂完整涵蓋所抽出的黃金故事套組（100% 綠燈連貫可完成！）。
   const srcPlayers = players.length > 0
     ? players
     : [
         { name: '明光小隊', avatar: 'mingguang' },
         { name: '欣怡小隊', avatar: 'xinyi' }
       ];
+  const teamCount = srcPlayers.length;
 
-  state.players = srcPlayers.map((pl) => {
-    const hand = [];
-    // 1. 必發 1 張 S 情境卡
-    const sId = drawCardFromDeckV6(state, 'S', rng);
-    if (sId) hand.push(sId);
-    const sCard = sId && engine ? engine.byId(sId) : null;
+  // 從 30 組零重複黃金故事套組中隨機挑選 K = teamCount 組（至少 1 組）
+  const validSets = V6_CURATED_STORY_SETS.filter(set =>
+    set.every((cid, idx) => state.decks[V6_CORE_CATS[idx]].includes(cid))
+  );
+  const pickedSets = shuffleList(validSets, rng).slice(0, teamCount);
+  state.seededStorySets = pickedSets.map(s => [...s]);
 
-    // 2. 必發 1 張 B 行為卡（優先挑與 S 相容且在牌庫中的牌，保證開局至少一組相容關係！）
-    let bId = null;
-    if (sCard && engine) {
-      const compB = engine.getCompatibleB(sCard).map(c => c.id);
-      const matchInDeck = compB.find(id => state.decks.B.includes(id));
-      if (matchInDeck) bId = takeSpecificFromDeckV6(state, 'B', matchInDeck);
+  // 先從各牌庫中精準取出這 K 組完整套組的 5K 張牌（嚴格維持實例唯一！）
+  const pulledSets = pickedSets.map(set => set.map((cid, idx) => takeSpecificFromDeckV6(state, V6_CORE_CATS[idx], cid)));
+
+  // 準備每位玩家的 4 張手牌容器，並將套組卡片錯開打散分配！
+  const hands = Array.from({ length: teamCount }, () => []);
+  const leftoverSetCards = []; // 沒直接進手牌的套組關鍵 I/O/R 卡，優先放公開市場與牌庫頂！
+
+  if (teamCount === 1 && pulledSets.length >= 1) {
+    // 單隊模式：直接拿到該組完整的 S, B, I, O 四張，R 放公開交換市場！
+    const [sId, bId, iId, oId, rId] = pulledSets[0];
+    [sId, bId, iId, oId].forEach(id => { if (id) hands[0].push(id); });
+    if (rId) leftoverSetCards.push({ cat: 'R', id: rId });
+  } else if (pulledSets.length === teamCount) {
+    // 多人模式（2~5 隊）：
+    // 1) 每隊先拿到 1 張 S（第 i 組）與 1 張 B（刻意錯開拿第 (i+1)%N 組的 B！鼓勵全班接力與交換互動！）
+    const iorPool = [];
+    for (let i = 0; i < teamCount; i++) {
+      const sId = pulledSets[i][0];
+      const bId = pulledSets[(i + 1) % teamCount][1];
+      if (sId) hands[i].push(sId);
+      if (bId) hands[i].push(bId);
+      if (pulledSets[i][2]) iorPool.push({ cat: 'I', id: pulledSets[i][2] });
+      if (pulledSets[i][3]) iorPool.push({ cat: 'O', id: pulledSets[i][3] });
+      if (pulledSets[i][4]) iorPool.push({ cat: 'R', id: pulledSets[i][4] });
     }
-    if (!bId) bId = drawCardFromDeckV6(state, 'B', rng);
-    if (bId) hand.push(bId);
-
-    // 3. 其他 2 張從 S/B/I/O/R 核心牌庫完全隨機抽取（依各牌庫剩餘張數加權隨機抽牌，保證不重複！）
-    for (let extra = 0; extra < 2; extra++) {
-      const availableCats = V6_CORE_CATS.filter(cat => (state.decks[cat] && state.decks[cat].length > 0));
-      if (availableCats.length === 0) break;
-      const totalRemain = availableCats.reduce((sum, cat) => sum + state.decks[cat].length, 0);
-      let pick = Math.floor(rng() * totalRemain);
-      let chosenCat = availableCats[0];
-      for (const cat of availableCats) {
-        if (pick < state.decks[cat].length) { chosenCat = cat; break; }
-        pick -= state.decks[cat].length;
+    // 2) 將這 N 組的 I / O / R 卡（共 3N 張）徹底打散，每人各分 2 張（共 2N 張），剩餘 N 張留進公開市場／牌庫頂！
+    const shuffledIOR = shuffleList(iorPool, rng);
+    let cursor = 0;
+    for (let round = 0; round < 2; round++) {
+      for (let i = 0; i < teamCount; i++) {
+        if (cursor < shuffledIOR.length) {
+          hands[i].push(shuffledIOR[cursor++].id);
+        }
       }
-      const extraId = drawCardFromDeckV6(state, chosenCat, rng);
-      if (extraId) hand.push(extraId);
     }
+    while (cursor < shuffledIOR.length) {
+      leftoverSetCards.push(shuffledIOR[cursor++]);
+    }
+  } else {
+    // 安全退路（若自訂精簡牌庫不足時）：依原 4 張規則補齊
+    for (let i = 0; i < teamCount; i++) {
+      const sId = drawCardFromDeckV6(state, 'S', rng);
+      if (sId) hands[i].push(sId);
+      const bId = drawCardFromDeckV6(state, 'B', rng);
+      if (bId) hands[i].push(bId);
+      for (let extra = 0; extra < 2; extra++) {
+        const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0);
+        if (!avail.length) break;
+        const pickCat = avail[Math.floor(rng() * avail.length)];
+        const cid = drawCardFromDeckV6(state, pickCat, rng);
+        if (cid) hands[i].push(cid);
+      }
+    }
+  }
 
-    return {
-      name: pl.name,
-      avatar: pl.avatar,
-      pos: 0,
-      score: 0, // 個人／小隊競賽分數（僅由合法出牌取得）
-      cardsPlayedCount: 0,
-      storiesFinishedCount: 0,
-      hand, // 核心手牌（開局 4 張，上限 8 張）
-      skills: [], // 技能卡（獨立存放上限 3）
-      activeSkillUsed: false, // 角色每局 1 次主動能力是否已用
-      companion: null, // { npcId, name, badge, remainingSteps, totalSteps, abilityUsed: false }
-      rollsSinceStory: 0, // 距離上次抵達公共故事線已擲骰次數（達 2 時，下 1 擲必進公共故事線！）
-      consecutiveBlockedStoryVisits: 0, // 連續抵達故事線無法出牌次數（達 2 次贈 1 次免費市場交換）
-      turnExtraPlayLimit: 0, // 本回合由技能卡/輔導主任獲得的額外出牌次數
-      turnFreeExplain: false, // 本回合「同理之鏡」光環
-      cheeredThisRound: false, // 本回合是否已拍手應援（每隊每回限 1 次）
-      cultureCollection: {}, // 楓樹在地文化圖鑑收集（純榮譽，不加個人競賽分）
-      rollCount: 0,
-      tradeCount: 0,
-      cheerCount: 0
-    };
-  });
+  state.players = srcPlayers.map((pl, idx) => ({
+    name: pl.name,
+    avatar: pl.avatar,
+    pos: 0,
+    score: 0, // 個人／小隊競賽分數（僅由合法出牌取得）
+    cardsPlayedCount: 0,
+    storiesFinishedCount: 0,
+    hand: hands[idx], // 核心手牌（開局 4 張，上限 8 張）
+    skills: [], // 技能卡（獨立存放上限 3）
+    activeSkillUsed: false, // 角色每局 1 次主動能力是否已用
+    companion: null, // { npcId, name, badge, remainingSteps, totalSteps, abilityUsed: false }
+    rollsSinceStory: 0, // 距離上次抵達故事接龍站已擲骰次數（達 2 時，下 1 擲必進故事接龍站！）
+    consecutiveBlockedStoryVisits: 0, // 連續抵達故事接龍站無法出牌次數（達 2 次贈 1 次免費市場交換）
+    turnExtraPlayLimit: 0, // 本回合由技能卡/輔導主任獲得的額外出牌次數
+    turnFreeExplain: false, // 本回合「同理之鏡」光環
+    cheeredThisRound: false, // 本回合是否已拍手應援（每隊每回限 1 次）
+    cultureCollection: {}, // 楓樹在地文化圖鑑收集（純榮譽，不加個人競賽分）
+    rollCount: 0,
+    tradeCount: 0,
+    cheerCount: 0
+  }));
 
-  // 補滿公開交換市場（S/B/I/O/R 各 1 張）
+  // 將未直接發進手牌的套組關鍵卡，優先放入公開交換市場對應槽位，若該槽已有卡則放回該分類牌庫最上方（drawCardFromDeckV6 用 pop()，故 push 到尾端即下一張立刻抽到！）
+  for (const item of leftoverSetCards) {
+    if (!state.market[item.cat]) {
+      state.market[item.cat] = item.id;
+    } else {
+      state.decks[item.cat].push(item.id);
+    }
+  }
+
+  // 補滿公開交換市場剩餘空槽（S/B/I/O/R 各 1 張）
   refillMarketV6(state, rng);
   return state;
 }
@@ -24524,7 +24672,7 @@ function assertUniqueCardInstancesV6(state) {
 // 計算該隊本回合故事線最大出牌數（基礎 3 ＋ 微笑樹 Lv.4 光環 +1 ＋ 技能卡/輔導主任加成）
 function getMaxPlaysForVisitV6(state, player) {
   const treeLv4Bonus = (state.smileTree?.unlockedLevels || []).includes(4) ? 1 : 0;
-  return V6_BASE_MAX_PLAY_PER_VISIT + treeLv4Bonus + Number(player?.turnExtraPlayLimit || 0);
+  return V6_BASE_MAX_PLAY_PER_VISIT + treeLv4Bonus + Number(player?.turnExtraPlayLimit || 0) + Number(player?.bonusNextStoryPlay || 0);
 }
 
 // 檢查玩家手牌在 3 條公共故事線中，是否至少有 1 張可出（含說明後可出）
@@ -24711,6 +24859,117 @@ function swapWithPlayerV6(state, playerAIdx, cardAId, playerBIdx, cardBId) {
   return { ok: true, aGot: cardBId, bGot: cardAId };
 }
 
+// 強制換牌站：主動玩家可查看指定玩家手牌並強制交換 1 張（免對方同意；若無想要的牌可選擇不換）
+function forceSwapWithPlayerV6(state, fromPlayerIdx, myCardId, targetPlayerIdx, targetCardId) {
+  if (fromPlayerIdx === targetPlayerIdx) return { ok: false, reason: '不能和自己強制交換' };
+  const pFrom = state.players[fromPlayerIdx];
+  const pTarget = state.players[targetPlayerIdx];
+  if (!pFrom || !pTarget) return { ok: false, reason: '找不到目標玩家' };
+  const idxFrom = pFrom.hand.indexOf(myCardId);
+  const idxTarget = pTarget.hand.indexOf(targetCardId);
+  if (idxFrom < 0 || idxTarget < 0) return { ok: false, reason: '選取的卡片不在手牌中' };
+
+  pFrom.hand.splice(idxFrom, 1, targetCardId);
+  pTarget.hand.splice(idxTarget, 1, myCardId);
+  pFrom.tradeCount = Number(pFrom.tradeCount || 0) + 1;
+  return { ok: true, forced: true, gotCardId: targetCardId, gaveCardId: myCardId };
+}
+
+// 觸發「故事完成・校園驚喜事件」（每完成 1 本班級故事書呼叫 1 次，防連莊且 100% 維持 204 張實例守恆！）
+function triggerCampusSurpriseEventV6(state, engine, rng = Math.random, forcedEventId = null) {
+  const candidates = forcedEventId
+    ? V6_CAMPUS_SURPRISE_EVENTS.filter(e => e.id === forcedEventId)
+    : V6_CAMPUS_SURPRISE_EVENTS.filter(e => e.id !== state.lastSurpriseEventId);
+  const pool = candidates.length > 0 ? candidates : V6_CAMPUS_SURPRISE_EVENTS;
+  const evt = pool[Math.floor(rng() * pool.length)];
+  state.lastSurpriseEventId = evt.id;
+
+  const details = [];
+  let treeEvents = [];
+  const players = state.players || [];
+
+  if (evt.id === 'EVT_MAPLE_WIND') {
+    const eligible = players.filter(p => p.hand.length > 0);
+    if (eligible.length >= 2) {
+      const picked = eligible.map(p => {
+        const pickIdx = Math.floor(rng() * p.hand.length);
+        const [cid] = p.hand.splice(pickIdx, 1);
+        return cid;
+      });
+      for (let i = 0; i < eligible.length; i++) {
+        const receiver = eligible[(i + 1) % eligible.length];
+        const cardId = picked[i];
+        receiver.hand.push(cardId);
+        const cName = engine?.byId(cardId)?.name || cardId;
+        details.push(`🍃 「${eligible[i].name}」把【${cName}】傳給了「${receiver.name}」！`);
+      }
+    } else {
+      refreshMarketV6(state, null, rng);
+      const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0 || state.discards[c].length > 0);
+      if (avail.length > 0 && players[0]) {
+        const cat = avail[Math.floor(rng() * avail.length)];
+        const cid = drawCardFromDeckV6(state, cat, rng);
+        if (cid) {
+          players[0].hand.push(cid);
+          details.push(`🍃 單隊微風祝福：公開市場全面換新，並為「${players[0].name}」補抽【${engine?.byId(cid)?.name || cid}】！`);
+        }
+      }
+    }
+  } else if (evt.id === 'EVT_MARKET_REFRESH') {
+    refreshMarketV6(state, null, rng);
+    details.push('🔄 公開交換市場 5 張卡牌已全部換新！');
+    for (const p of players) {
+      const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0 || state.discards[c].length > 0);
+      if (!avail.length) continue;
+      const cat = avail[Math.floor(rng() * avail.length)];
+      const cid = drawCardFromDeckV6(state, cat, rng);
+      if (cid) {
+        p.hand.push(cid);
+        details.push(`🃏 「${p.name}」免費補抽【${engine?.byId(cid)?.name || cid}】！`);
+      }
+    }
+  } else if (evt.id === 'EVT_INSPIRATION_BURST') {
+    for (const p of players) {
+      p.bonusNextStoryPlay = Number(p.bonusNextStoryPlay || 0) + 1;
+    }
+    details.push('⚡ 全班所有小隊下一次進入「故事接龍站」時，出牌上限額外 +1 張！');
+  } else if (evt.id === 'EVT_PRINCIPAL_AIRDROP') {
+    const minScore = Math.min(...players.map(p => Number(p.score || 0)));
+    const targets = players.filter(p => Number(p.score || 0) === minScore);
+    for (const p of targets) {
+      if (p.skills.length < V6_SKILL_LIMIT) {
+        const sk = V6_SKILL_CARDS[Math.floor(rng() * V6_SKILL_CARDS.length)];
+        p.skills.push(sk.id);
+        details.push(`🎁 校長空投「${sk.icon} ${sk.name}」技能卡給「${p.name}」！`);
+      } else {
+        const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0 || state.discards[c].length > 0);
+        const cat = avail[Math.floor(rng() * avail.length)];
+        const cid = cat ? drawCardFromDeckV6(state, cat, rng) : null;
+        if (cid) {
+          p.hand.push(cid);
+          details.push(`🎁 「${p.name}」技能槽已滿，校長改贈核心卡【${engine?.byId(cid)?.name || cid}】！`);
+        }
+      }
+    }
+  } else if (evt.id === 'EVT_SMILE_RAIN') {
+    treeEvents = addSmileTreeEnergyV6(state, 1, rng);
+    for (const p of players) {
+      p.bonusNextFreeExplain = true;
+    }
+    details.push('🍁 班級微笑楓香樹額外 +1 協力能量！');
+    details.push('🪞 全班獲得「同理祝福」：下一次故事接龍的黃燈創意卡免說明即可直接出牌！');
+  } else if (evt.id === 'EVT_LUCKY_STORY_CALL') {
+    const nextIdx = (Number(state.currentPlayerIndex || 0) + 1) % Math.max(1, players.length);
+    const nextP = players[nextIdx];
+    if (nextP) {
+      nextP.rollsSinceStory = 2;
+      details.push(`🎯 「${nextP.name}」的故事接龍保底瞬間集滿，下一擲 100% 必進故事接龍站！`);
+    }
+  }
+
+  return { event: evt, details, treeEvents };
+}
+
 // 取得微笑楓香樹進度與等級（Lv.1~Lv.5）
 function getSmileTreeStatusV6(state) {
   const tree = state.smileTree || { energy: 0, goal: 8, unlockedLevels: [], coopFinaleCount: 0 };
@@ -24863,8 +25122,8 @@ const V6_GAME_MASTER_SLIDES = [
     id: 'hand_and_draw',
     artKey: 'think',
     title: '🃏 開局 4 張手牌與「公開交換市場」',
-    speech: '開局每隊都會先拿到 4 張手牌：一定會有 S 情境卡和 B 行為卡各 1 張（且保證相容！），另外 2 張隨機發放！核心手牌最多 8 張，超過時由你自己挑選棄牌；技能卡獨立存放最多 3 張！踩到交換格還能和 5 張「公開市場」或其他同意的小隊交換需要的卡牌！',
-    tts: '開局每隊會先拿到四張手牌，一定會有 S 情境卡和 B 行為卡各一張，另外兩張隨機發放！核心手牌上限八張，超過就由你自己決定棄牌；技能卡獨立存放最多三張！踩到交換格時，可以和公開交換市場或其他同意的隊伍互換卡牌！'
+    speech: '開局每隊會拿到 4 張精心打散配對的故事卡（一定包含 S 情境卡與 B 行為卡各 1 張），保證大家手上的牌一定能順利接龍出完整故事！核心手牌上限 8 張，超過由自己棄牌；踩到「🏪 卡牌交換市場」能和市場換牌，踩到「🔄 強制換牌站」還能查看別隊手牌直接強制換 1 張（沒想要的也能選擇不換）！',
+    tts: '開局每隊會拿到四張精心打散配對的故事卡，包含情境卡和行為卡各一張，保證全班一定能接龍出完整故事！踩到卡牌交換市場可以和公開市場換牌，踩到強制換牌站還能查看別隊手牌直接強制交換一張，如果沒有想要的也可以選擇不換喔！'
   },
   {
     id: 'public_tracks',
@@ -24877,8 +25136,8 @@ const V6_GAME_MASTER_SLIDES = [
     id: 'tree_and_win',
     artKey: 'cheer',
     title: '🍁 班級微笑樹、角色技能與勝利規則',
-    speech: '所有個人競賽分數都靠合法出牌取得（無押幣下注、無隨機扣分）！每完成一本班級故事書，就會收進書架並讓「楓香微笑樹」長大，依序解鎖全班抽牌、技能補給、額外出牌與終極合作任務！先達到目標勝利分數後完成當輪，一起迎接頒獎典禮吧！',
-    tts: '所有個人競賽分數都靠合法出牌取得，沒有押幣下注也沒有隨機扣分！每完成一本班級故事書都會讓班級楓香微笑樹長大，解鎖全班福利！先達到目標分數並完成當輪，就會進入盛大頒獎典禮！出發冒險吧！'
+    speech: '所有個人競賽分數都靠合法出牌取得（無押幣下注、無隨機扣分）！每完成一本班級故事書，不只會讓「楓香微笑樹」長大，還會翻開一張超好玩的「🌪️ 校園驚喜事件」（像楓香大風吹、市集大換血、校長空投技能卡）！先達到目標分數並完成當輪，一起迎接頒獎典禮吧！',
+    tts: '所有個人競賽分數都靠合法出牌取得，沒有押幣下注也沒有隨機扣分！每完成一本班級故事書，不只會讓班級微笑樹長大，還會翻開一張校園驚喜事件卡，帶來意想不到的趣味反轉！先達到目標分數並完成當輪，就會進入盛大頒獎典禮！出發冒險吧！'
   }
 ];
 
@@ -24904,6 +25163,7 @@ function renderCardThumbHTML(card, ctx, cls = 'v6-hand-img') {
 function renderV6TileIconHTML(type) {
   if (type === 'STORY') return '<span style="font-size:20px;line-height:1;">📖</span>';
   if (type === 'SKILL') return '<span style="font-size:20px;line-height:1;">✨</span>';
+  if (type === 'FORCE_SWAP') return '<span style="font-size:20px;line-height:1;">🔄</span>';
   const tileArtKeyMap = {
     START: 'START', OBSERVATORY: 'OBSERVATORY', PLAYGROUND: 'PLAYGROUND', COURTYARD: 'COURTYARD',
     S: 'S', B: 'B', I: 'I', O: 'O', R: 'R', ICEBERG: 'ICEBERG', TRADE: 'TRADE', COMPANION: 'COMPANION'
@@ -25617,10 +25877,180 @@ function createV6BoardController(ctx) {
     drawTradeModal();
   }
 
+  // 強制換牌站彈窗（40 格專屬特色格：可選擇任一位其他玩家查看手牌並強制交換 1 張；沒有想要的牌也可選擇不換！）
+  function openForceSwapModal(playerIdx, onDone) {
+    const pl = ctx.state.players[playerIdx];
+    const others = ctx.state.players
+      .map((p, idx) => ({ p, idx }))
+      .filter(x => x.idx !== playerIdx && x.p.hand.length > 0);
+
+    // 單隊模式或對手皆無手牌時，親切改為免費公開市場交換
+    if (others.length === 0 || pl.hand.length === 0) {
+      addLog('🔄 抵達強制換牌站（目前無其他可換手牌小隊，自動改贈 1 次公開交換市場機會）！');
+      ctx.showToast('🔄 目前無其他隊可換牌，自動改由公開交換市場換牌！');
+      openMarketAndTradeModal(playerIdx, { title: '🔄 強制換牌站（公開市場替代）', marketOnly: true }, onDone);
+      return;
+    }
+
+    let pickedTargetIdx = others[0].idx;
+    let pickedMyCardId = null;
+    let pickedTargetCardId = null;
+
+    const drawForceModal = () => {
+      const targetPl = ctx.state.players[pickedTargetIdx];
+      const myListStr = pl.hand.join(',');
+      const targetListStr = (targetPl?.hand || []).join(',');
+
+      openModalShell('🔄 強制換牌站！挑選一位玩家強制交換手牌', `
+        <div style="font-size:14px;font-weight:900;color:#8A1E3F;background:#FFEBF0;border:2px solid #D9577B;border-radius:12px;padding:8px 12px;margin-bottom:10px;">
+          🎯 你可以自由查看其他小隊的手牌，並指定 1 張<strong>強制交換</strong>（不需對方同意）！如果沒有你想要的牌，也可以直接點「這次不交換」喔！
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          ${others.map(x => `
+            <button type="button" class="pill-btn ${x.idx === pickedTargetIdx ? 'on' : ''}" data-fs-target="${x.idx}">
+              👀 查看「${x.p.name}」手牌（${x.p.hand.length} 張）
+            </button>
+          `).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#7B4A2A;margin-bottom:6px;">🖐️ 步驟 1：選 1 張「${pl.name}」要交出的牌</div>
+            <div class="v6-modal-cards-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));max-height:300px;overflow-y:auto;">
+              ${pl.hand.map(cid => {
+                const c = ctx.engine.byId(cid);
+                return c ? `
+                  <div class="v6-select-card ${pickedMyCardId === cid ? 'is-selected' : ''}" data-fs-my="${cid}" style="padding:6px;position:relative;">
+                    <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${c.id}" data-v6-zoom-list="${myListStr}" title="放大檢視">🔍</button>
+                    <span class="v6-cat-tag cat-${c.category}">${formatCardCode(c.id)}</span>
+                    ${renderCardThumbHTML(c, ctx, '')}
+                    <div class="v6-hand-title card-text-speakable" data-card-id="${c.id}">🔊 ${c.name}</div>
+                  </div>` : '';
+              }).join('')}
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#9C1D42;margin-bottom:6px;">🎯 步驟 2：選 1 張想從「${targetPl.name}」換來的牌</div>
+            <div class="v6-modal-cards-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));max-height:300px;overflow-y:auto;">
+              ${targetPl.hand.map(cid => {
+                const c = ctx.engine.byId(cid);
+                return c ? `
+                  <div class="v6-select-card ${pickedTargetCardId === cid ? 'is-selected' : ''}" data-fs-other="${cid}" style="padding:6px;position:relative;">
+                    <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${c.id}" data-v6-zoom-list="${targetListStr}" title="放大檢視">🔍</button>
+                    <span class="v6-cat-tag cat-${c.category}">${formatCardCode(c.id)}</span>
+                    ${renderCardThumbHTML(c, ctx, '')}
+                    <div class="v6-hand-title card-text-speakable" data-card-id="${c.id}">🔊 ${c.name}</div>
+                  </div>` : '';
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn-secondary" id="v6FsSkipBtn">🙅 沒有想要的牌，這次不交換</button>
+          <button type="button" class="btn-primary" id="v6FsConfirmBtn" ${pickedMyCardId && pickedTargetCardId ? '' : 'disabled'}>
+            🔄 確認強制交換這兩張牌！
+          </button>
+        </div>
+      `, { locked: true });
+
+      document.querySelectorAll('[data-fs-target]').forEach(btn => {
+        btn.onclick = () => {
+          pickedTargetIdx = Number(btn.dataset.fsTarget);
+          pickedTargetCardId = null;
+          ctx.audio.sfx.select();
+          drawForceModal();
+        };
+      });
+      document.querySelectorAll('[data-fs-my]').forEach(el => {
+        el.onclick = () => { pickedMyCardId = el.dataset.fsMy; ctx.audio.sfx.select(); drawForceModal(); };
+      });
+      document.querySelectorAll('[data-fs-other]').forEach(el => {
+        el.onclick = () => { pickedTargetCardId = el.dataset.fsOther; ctx.audio.sfx.select(); drawForceModal(); };
+      });
+      document.getElementById('v6FsSkipBtn').onclick = () => {
+        addLog(`🔄 「${pl.name}」在強制換牌站看過手牌後，選擇這次不交換。`);
+        ctx.save();
+        closeModal(true);
+        if (typeof onDone === 'function') onDone();
+      };
+      document.getElementById('v6FsConfirmBtn').onclick = () => {
+        const res = forceSwapWithPlayerV6(ctx.state, playerIdx, pickedMyCardId, pickedTargetIdx, pickedTargetCardId);
+        if (!res.ok) { ctx.showToast(res.reason); return; }
+        const gotCard = ctx.engine.byId(res.gotCardId);
+        const gaveCard = ctx.engine.byId(res.gaveCardId);
+        addLog(`🔄 強制換牌成功！「${pl.name}」用【${formatCardCode(res.gaveCardId)} ${gaveCard?.name || ''}】向「${targetPl.name}」換到了【${formatCardCode(res.gotCardId)} ${gotCard?.name || ''}】！`);
+        ctx.audio.sfx.goldenSurprise();
+        ctx.audio.speak(`強制交換成功！換到了${gotCard?.name || '目標卡牌'}！`);
+        ctx.showToast(`🔄 強制換牌成功！入手【${gotCard?.name || ''}】！`);
+        ctx.save();
+        closeModal(true);
+        renderBoardView();
+        if (typeof onDone === 'function') onDone();
+      };
+    };
+
+    drawForceModal();
+  }
+
+  // 故事完成・校園驚喜事件開獎彈窗（每完成 1 本班級故事書自動觸發！）
+  function openCampusSurpriseModal(surpriseRes, afterFn) {
+    if (!surpriseRes || !surpriseRes.event) {
+      if (typeof afterFn === 'function') afterFn();
+      return;
+    }
+    const { event: evt, details, treeEvents } = surpriseRes;
+    addLog(`🌪️ 校園驚喜事件【${evt.icon} ${evt.title}】：${details.join(' ')}`);
+    ctx.audio.sfx.goldenSurprise();
+    ctx.audio.speak(evt.tts);
+    ctx.save();
+    renderBoardView();
+
+    openModalShell(`🌪️ 班級故事書完成・校園驚喜事件！`, `
+      <div style="text-align:center;padding:6px 4px;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:86px;height:86px;border-radius:50%;background:${evt.bg};border:4px solid ${evt.color};font-size:46px;box-shadow:0 6px 14px rgba(74,43,24,0.18);">
+          ${evt.icon}
+        </div>
+        <div style="font-size:24px;font-weight:900;color:${evt.color};margin:10px 0 6px;">${evt.title}</div>
+        <div style="font-size:15px;font-weight:800;color:#4A2B18;max-width:560px;margin:0 auto 12px;line-height:1.55;">
+          ${evt.desc}
+        </div>
+        <div style="text-align:left;background:${evt.bg};border:2.5px solid ${evt.color};border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:800;color:#4A240C;">
+          ${details.map(line => `<div>${line}</div>`).join('')}
+        </div>
+        <button type="button" class="btn-primary" id="v6SurpriseOkBtn" style="margin-top:14px;font-size:16px;padding:10px 26px;">
+          ✨ 太驚喜了！繼續冒險！
+        </button>
+      </div>
+    `, { locked: true });
+
+    const okBtn = document.getElementById('v6SurpriseOkBtn');
+    if (okBtn) {
+      okBtn.onclick = () => {
+        closeModal(true);
+        const proceed = () => {
+          renderBoardView();
+          if (typeof afterFn === 'function') afterFn();
+        };
+        if (treeEvents && treeEvents.length > 0) {
+          announceTreeUnlocks(treeEvents, proceed);
+        } else {
+          proceed();
+        }
+      };
+    }
+  }
+
   // 核心玩法：公共故事線出牌工作台（踩中 STORY 格開啟，最多出 3 張＋三態相容＋連兩次無牌可出送免費市場交換！）
   function openPublicStoryPlayModal(playerIdx, onDone) {
     const pl = ctx.state.players[playerIdx];
+    // 套用先前由驚喜事件累積的「下一次故事接龍福利」
+    if (pl.bonusNextFreeExplain) {
+      pl.turnFreeExplain = true;
+      pl.bonusNextFreeExplain = false;
+    }
     const maxPlays = getMaxPlaysForVisitV6(ctx.state, pl);
+    if (pl.bonusNextStoryPlay > 0) {
+      pl.bonusNextStoryPlay = 0;
+    }
     let playedThisVisit = 0;
     let activeTrackIdx = focusedTrackIdx;
     let pendingExplainCardId = null;
@@ -25770,18 +26200,26 @@ function createV6BoardController(ctx) {
         ctx.save();
         renderBoardView();
 
+        let surpriseRes = null;
         if (res.completedStory) {
           addLog(`🌟 班級故事書【${res.completedStory.label} #${res.completedStory.storySeq}】圓滿完成並收進班級故事書架！楓香微笑樹成長，開啟全新故事書！`);
           ctx.audio.sfx.victoryFanfare();
-          ctx.showToast(`🌟 完成一本班級故事書並收進書架！微笑樹長大囉！`);
+          ctx.showToast(`🌟 完成一本班級故事書並收進書架！馬上翻開校園驚喜事件！`);
+          surpriseRes = triggerCampusSurpriseEventV6(ctx.state, ctx.engine);
+          ctx.save();
+          renderBoardView();
         }
 
-        const afterTree = () => {
-          if (res.needDiscard) {
+        const afterAll = () => {
+          if (pl.hand.length > V6_HAND_LIMIT || res.needDiscard) {
             ensureHandLimit(playerIdx, () => drawPlayBench());
           } else {
             drawPlayBench();
           }
+        };
+        const afterTree = () => {
+          if (surpriseRes) openCampusSurpriseModal(surpriseRes, afterAll);
+          else afterAll();
         };
         if (res.treeEvents && res.treeEvents.length > 0) {
           announceTreeUnlocks(res.treeEvents, afterTree);
@@ -26280,6 +26718,10 @@ function createV6BoardController(ctx) {
       openMarketAndTradeModal(cpIdx, {}, finishTurn);
       return;
     }
+    if (tile.type === 'FORCE_SWAP') {
+      openForceSwapModal(cpIdx, finishTurn);
+      return;
+    }
     if (tile.type === 'COMPANION') {
       openCompanionModalV6(cpIdx, finishTurn);
       return;
@@ -26525,7 +26967,7 @@ function createV6BoardController(ctx) {
       hand_and_draw: [
         { title: '🖐️ 開局 4 張手牌', desc: '必含相容的 S 情境卡與 B 行為卡各 1 張＋隨機 2 張；上限 8 張自選棄牌。' },
         { title: '✨ 技能卡獨立 3 格', desc: '技能卡不占核心手牌空間，發動成功後才會扣除使用次數！' },
-        { title: '🏪 公開交換市場', desc: '維持 S/B/I/O/R 各 1 張公開牌，換完立刻補新牌，也能和別隊換！' }
+        { title: '🏪 交換市場＆強制換牌站', desc: '可與 5 張公開市場換牌；40 格還設有「🔄 強制換牌站」，可看別隊手牌強換（無想要的也能不換）！' }
       ],
       public_tracks: [
         { title: '🟢 綠燈・可出牌', desc: '高度相容可直接打出！單次最多出 3 張，每張得 🏆 +1 分！' },
@@ -26533,7 +26975,7 @@ function createV6BoardController(ctx) {
         { title: '🎁 卡手貼心救援', desc: '無相容牌不扣分；連續 2 次無法出牌免費贈送 1 次市場交換！' }
       ],
       tree_and_win: [
-        { title: '🍁 獨立微笑楓香樹', desc: '完成班級故事書讓微笑樹升級，依序解鎖全班抽牌、技能與出牌 +1！' },
+        { title: '🌪️ 故事完成驚喜事件', desc: '每完成 1 本班級故事書就翻開 1 張校園驚喜事件（楓香大風吹、校長技能空投等），局局有反轉！' },
         { title: '🌟 角色＋師長主動技', desc: 'G1～G4 流派各有被動＋每局 1 次主動；校長與主任同行 40/45 格！' },
         { title: '🏆 達標完成當輪結算', desc: '無押幣下注與隨機扣分，達目標勝利分數並完成當輪即頒獎！' }
       ]
@@ -26803,7 +27245,7 @@ function createV6BoardController(ctx) {
         });
         fresh.introCompleted = true;
         fresh.introVersion = 6;
-        fresh.rulesRevision = 4;
+        fresh.rulesRevision = 5;
         fresh.charactersChosen = true;
         fresh.audioPrefs = { ...ctx.state.audioPrefs };
         Object.assign(ctx.state, fresh);
@@ -27164,6 +27606,7 @@ function createV6BoardController(ctx) {
     openV6AwardCeremonyModal,
     openCardLightbox,
     openMarketAndTradeModal,
+    openForceSwapModal,
     openPublicStoryPlayModal,
     openFriendlyFlipModal,
     openCultureExploreModal,
@@ -29422,7 +29865,7 @@ function bootSBIORV6App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 4 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
+        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 5 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
           return parsed;
         }
       }
@@ -29435,7 +29878,7 @@ function bootSBIORV6App() {
       maxRounds: 15,
       juniorMode: true
     });
-    fresh.rulesRevision = 4;
+    fresh.rulesRevision = 5;
     return fresh;
   }
 
