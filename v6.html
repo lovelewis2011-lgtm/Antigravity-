@@ -26539,6 +26539,44 @@ function createV6BoardController(ctx) {
       ]
     };
 
+    const stopIntroSpeech = () => {
+      try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+    };
+    const cleanupKey = () => {
+      if (typeof window !== 'undefined') window.removeEventListener('keydown', onIntroKey, true);
+      const topClose = document.getElementById('appModalCloseBtn');
+      if (topClose) topClose.onclick = () => closeModal();
+    };
+    const finishIntro = () => {
+      cleanupKey();
+      stopIntroSpeech();
+      ctx.state.introCompleted = true;
+      ctx.state.introVersion = 6;
+      ctx.save();
+      closeModal(true);
+      if (!ctx.state.charactersChosen) openCharacterSelectModal();
+    };
+    const onIntroKey = (e) => {
+      const modalEl = document.getElementById('appModal');
+      if (!modalEl || !modalEl.classList.contains('open') || !modalEl.classList.contains('is-v6-intro')) {
+        cleanupKey();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        finishIntro();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (idx < V6_GAME_MASTER_SLIDES.length - 1) { idx++; drawSlide(); }
+        else finishIntro();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (idx > 0) { idx--; drawSlide(); }
+      }
+    };
+    if (typeof window !== 'undefined') window.addEventListener('keydown', onIntroKey, true);
+
     const drawSlide = () => {
       const sl = V6_GAME_MASTER_SLIDES[idx];
       const img = PRINCIPAL_ART[sl.artKey] || PRINCIPAL_ART.hero;
@@ -26570,7 +26608,10 @@ function createV6BoardController(ctx) {
           </div>
 
           <div class="v6-intro-footer">
-            <button type="button" class="btn-secondary" id="v6IntroPrevBtn" ${idx === 0 ? 'disabled' : ''}>⬅️ 上一頁</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" id="v6IntroPrevBtn" ${idx === 0 ? 'disabled' : ''}>⬅️ 上一頁</button>
+              <button type="button" class="btn-secondary" id="v6IntroSkipBtn" title="直接略過校長說明（也可按鍵盤 Esc）">⏭️ 略過說明</button>
+            </div>
             <div class="v6-intro-dots" aria-label="說明頁進度">
               ${V6_GAME_MASTER_SLIDES.map((_, di) => `<span class="v6-intro-dot ${di === idx ? 'is-active' : ''}"></span>`).join('')}
             </div>
@@ -26579,17 +26620,16 @@ function createV6BoardController(ctx) {
             </button>
           </div>
         </div>
-      `, { locked: mandatory, extraClass: 'is-v6-intro' });
+      `, { locked: false, extraClass: 'is-v6-intro' });
       ctx.audio.speak(sl.tts);
       document.getElementById('v6IntroSpeakBtn').onclick = () => ctx.audio.speak(sl.tts);
       document.getElementById('v6IntroPrevBtn').onclick = () => { if (idx > 0) { idx--; drawSlide(); } };
+      document.getElementById('v6IntroSkipBtn').onclick = () => finishIntro();
+      const topClose = document.getElementById('appModalCloseBtn');
+      if (topClose) topClose.onclick = () => finishIntro();
       document.getElementById('v6IntroNextBtn').onclick = () => {
         if (idx < V6_GAME_MASTER_SLIDES.length - 1) { idx++; drawSlide(); return; }
-        ctx.state.introCompleted = true;
-        ctx.state.introVersion = 6;
-        ctx.save();
-        closeModal(true);
-        if (!ctx.state.charactersChosen) openCharacterSelectModal();
+        finishIntro();
       };
     };
     drawSlide();
