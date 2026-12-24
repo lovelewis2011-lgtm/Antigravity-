@@ -9779,9 +9779,77 @@ body[data-version="6.0"] .v6-top-workspace {
   align-items: stretch;
 }
 
-/* 棋盤格新增 STORY（故事線格）與 SKILL（技能格）配色 */
+/* 棋盤走路格子底圖淡化與縮小：讓前景 Q 版全身角色走動、跳躍時一眼超清晰！ */
+body[data-version="6.0"] .board-tile {
+  background-clip: padding-box;
+}
+body[data-version="6.0"] .board-tile .tile-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  height: 28px !important;
+  min-height: 24px !important;
+  margin: 1px 0 !important;
+  pointer-events: none;
+}
+body[data-version="6.0"] .board-tile .tile-art-img,
+body[data-version="6.0"] .board-tile .tile-art-png {
+  width: 26px !important;
+  height: 24px !important;
+  max-width: 54% !important;
+  max-height: 26px !important;
+  object-fit: contain !important;
+  border-radius: 6px;
+  opacity: 0.42 !important;
+  filter: saturate(0.68) brightness(1.08) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+body[data-version="6.0"] .board-tile.corner-landmark-tile .tile-art-img,
+body[data-version="6.0"] .board-tile.corner-landmark-tile .tile-art-png {
+  width: 32px !important;
+  height: 28px !important;
+  opacity: 0.50 !important;
+}
+body[data-version="6.0"] .monopoly-grid.board-size-24 .board-tile .tile-icon {
+  height: 36px !important;
+}
+body[data-version="6.0"] .monopoly-grid.board-size-24 .board-tile .tile-art-img,
+body[data-version="6.0"] .monopoly-grid.board-size-24 .board-tile .tile-art-png {
+  width: 36px !important;
+  height: 32px !important;
+  max-height: 34px !important;
+  opacity: 0.46 !important;
+}
+/* 角色踩在目前格子時，底圖進一步退淡，讓角色與腳下光圈完全無干擾！ */
+body[data-version="6.0"] .board-tile.active-tile .tile-art-img,
+body[data-version="6.0"] .board-tile.active-tile .tile-art-png {
+  opacity: 0.24 !important;
+}
+body[data-version="6.0"] .board-tile .tile-badge {
+  position: relative;
+  z-index: 2;
+  opacity: 0.92;
+}
+body[data-version="6.0"] .board-tile .tile-name {
+  position: relative;
+  z-index: 2;
+  color: #5C3A21;
+  background: rgba(255, 252, 244, 0.78);
+  padding: 0 3px;
+  border-radius: 4px;
+}
+/* 強化前景 Q 版全身角色輪廓白光暈，走動時在任何格子上都極度醒目 */
+body[data-version="6.0"] .char-sprite-img,
+body[data-version="6.0"] .char-avatar-img,
+body[data-version="6.0"] .character-token img {
+  filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96)) drop-shadow(0 4px 4px rgba(74, 43, 24, 0.36)) !important;
+}
+
+/* 棋盤格新增 STORY（故事接龍站）與 SKILL（技能補給站）配色 */
 body[data-version="6.0"] .board-tile.tile-type-STORY {
-  background: linear-gradient(180deg, #FFF7CC 0%, #FFE07D 100%) !important;
+  background: linear-gradient(180deg, #FFF9DD 0%, #FFE89E 100%) !important;
   border-color: #C77A14 !important;
   box-shadow: 0 0 0 2px rgba(255, 212, 92, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.85);
 }
@@ -9789,13 +9857,21 @@ body[data-version="6.0"] .board-tile.tile-type-STORY .tile-badge {
   background: #D96B16;
   color: #FFFDF7;
 }
+body[data-version="6.0"] .board-tile.tile-type-STORY .tile-icon span {
+  font-size: 17px !important;
+  opacity: 0.62;
+}
 body[data-version="6.0"] .board-tile.tile-type-SKILL {
-  background: linear-gradient(180deg, #F3E8FF 0%, #DCC2FF 100%) !important;
+  background: linear-gradient(180deg, #F6EEFF 0%, #E5D2FF 100%) !important;
   border-color: #7D4CC4 !important;
 }
 body[data-version="6.0"] .board-tile.tile-type-SKILL .tile-badge {
   background: #7D4CC4;
   color: #FFFDF7;
+}
+body[data-version="6.0"] .board-tile.tile-type-SKILL .tile-icon span {
+  font-size: 17px !important;
+  opacity: 0.62;
 }
 
 /* 棋盤中央（上：擲骰控制列，下：3 條公共故事線追蹤板） */
@@ -10897,7 +10973,7 @@ body[data-version="6.0"] .v6-intro-dot.is-active {
         </div>
         <div class="v5-subtitle-ribbon">
           <img class="v5-sub-star" src="data:image/webp;base64,UklGRjYEAABXRUJQVlA4WAoAAAAQAAAALgAANAAAQUxQSJgAAAABgCVJtmmrr23bfrbmP61+OFirn34jYgJgS0KbpBIDdVZBlOHfhG01SrxRjL/Jo18xGul2Tq1Hxi66PKIYjyuHG1qvrGhvUKP7NAYFI1E2iMI/3V4NAIpC+y9AWwKYIrzdFtgjvh2MB2ZFKwxs4DmwgG87HrynU8TIeAExoKg2VYMcEKWtBrG2GFZqqj8dEAA1ChVJZvAPBVZQOCB4AwAAUBMAnQEqLwA1AD4dDIRBoQWpbQQAcS2AGUcwP8z/EC67+l/fz8T8wI4n/w/279oDzAP0q/wHUr8wH7GdSL0AP5d/nOsA9ADyyP2q+Dv9yfRzxwDx4/sn03dSZHsIr/xe44pguQIsDlBs5r0v7A/6t75L+wDMrDkktYfL8UvJYQeaT9P7jc2kONvDsDSYr/EUUaB539Hvl6EwMC9UHe4Yu/+wgAD+//QoX///llHvH93Mnswt+3fzFESf6+sJBvcmgfuy3TfwTn8OZIzXzXS0ILQc7Isl0zmz/xMan9BeICS1EKt3HXw7e/f/13X7IUC7fWDGtoseSQuZQePn6+TcV5vl3k9nD9oMfc2VN5v8f7SLSwC3wTAU0r2btE60R/Fimm/u6ntuB/imebrWVJvWffip3YoHZ8XOwLzxV0L1VRnzSSG8tefTnFDVuhiG80f/dOvvoI+gB5dbfWFJQjYIV+CnfrbD2FmsQLB2F3okvUabWR5fqz7t6RIaqyKadESh61gfxnYb8r3L3ITM/kC2AU16wDWzXTxuu6QKfJ7Zyx8/x6yMB7SI3Z7C2WzXYgiq1b90MUC+eCZktBhME50+LkdB0C9XOqBGvh52pxpf+I0R/MgyJ+dZ/8fr5j6viwHYvJFadRWvTUvosP33MGBOtLDdr0tF/u/Ruk11+1wnn7a86AchCauMf2vOOBbzDPxZoL/4ONoVi+O+3qmaerfNc6XWTX9pwIwfDaW7nv+TARe85rMRk71zbkda1IitRbIjmOIXrtj8k4Un/hR6ru/+Z2hcke0qmKcAn58q1rYCgRLJxnnJON5Nfu4Q9OYmLEckTsgjfQVI0zLtSWpIwGeyl8mP4Io2Uni7Cj/bg654y/J8920SuBdwJXZN7KPjrsmN7M7H4jty2y/yKOob5Ue/WXohVs7czUd4JUAtTG7vvwP+gCUe77tfId7Tr8ZWCI2cJSRrmDdjutn1l6NZp8/kJwj31tQP+GfDHR79XRs8YyTX9wPuAWvUNVU3+X3qJLreTrqQeUn++2MMDxlCAW38Br+ppYnZYU7bQ/6s//XIZ7kC5r09J3a6yYzwL6PlSTYvPuy7wxDn76OkhTFxz8VYnPkw5mg5MPXPIs1AkJ3wekCQYc4c8isjwxJ//7i/BcrnHATf/cFF/iQ7+nTo/Ijgc9p9wogAAAAA" alt="" aria-hidden="true" draggable="false"/>
-          <span class="v5-subtitle-text brand-sub">公平擲骰抽手牌・合力完成 3 條公共故事線・策略交換贏積分！</span>
+          <span class="v5-subtitle-text brand-sub">抽手牌・合力完成 3 本班級故事書・每 3 擲必進故事接龍！</span>
           <img class="v5-sub-star" src="data:image/webp;base64,UklGRjYEAABXRUJQVlA4WAoAAAAQAAAALgAANAAAQUxQSJgAAAABgCVJtmmrr23bfrbmP61+OFirn34jYgJgS0KbpBIDdVZBlOHfhG01SrxRjL/Jo18xGul2Tq1Hxi66PKIYjyuHG1qvrGhvUKP7NAYFI1E2iMI/3V4NAIpC+y9AWwKYIrzdFtgjvh2MB2ZFKwxs4DmwgG87HrynU8TIeAExoKg2VYMcEKWtBrG2GFZqqj8dEAA1ChVJZvAPBVZQOCB4AwAAUBMAnQEqLwA1AD4dDIRBoQWpbQQAcS2AGUcwP8z/EC67+l/fz8T8wI4n/w/279oDzAP0q/wHUr8wH7GdSL0AP5d/nOsA9ADyyP2q+Dv9yfRzxwDx4/sn03dSZHsIr/xe44pguQIsDlBs5r0v7A/6t75L+wDMrDkktYfL8UvJYQeaT9P7jc2kONvDsDSYr/EUUaB539Hvl6EwMC9UHe4Yu/+wgAD+//QoX///llHvH93Mnswt+3fzFESf6+sJBvcmgfuy3TfwTn8OZIzXzXS0ILQc7Isl0zmz/xMan9BeICS1EKt3HXw7e/f/13X7IUC7fWDGtoseSQuZQePn6+TcV5vl3k9nD9oMfc2VN5v8f7SLSwC3wTAU0r2btE60R/Fimm/u6ntuB/imebrWVJvWffip3YoHZ8XOwLzxV0L1VRnzSSG8tefTnFDVuhiG80f/dOvvoI+gB5dbfWFJQjYIV+CnfrbD2FmsQLB2F3okvUabWR5fqz7t6RIaqyKadESh61gfxnYb8r3L3ITM/kC2AU16wDWzXTxuu6QKfJ7Zyx8/x6yMB7SI3Z7C2WzXYgiq1b90MUC+eCZktBhME50+LkdB0C9XOqBGvh52pxpf+I0R/MgyJ+dZ/8fr5j6viwHYvJFadRWvTUvosP33MGBOtLDdr0tF/u/Ruk11+1wnn7a86AchCauMf2vOOBbzDPxZoL/4ONoVi+O+3qmaerfNc6XWTX9pwIwfDaW7nv+TARe85rMRk71zbkda1IitRbIjmOIXrtj8k4Un/hR6ru/+Z2hcke0qmKcAn58q1rYCgRLJxnnJON5Nfu4Q9OYmLEckTsgjfQVI0zLtSWpIwGeyl8mP4Io2Uni7Cj/bg654y/J8920SuBdwJXZN7KPjrsmN7M7H4jty2y/yKOob5Ue/WXohVs7czUd4JUAtTG7vvwP+gCUe77tfId7Tr8ZWCI2cJSRrmDdjutn1l6NZp8/kJwj31tQP+GfDHR79XRs8YyTX9wPuAWvUNVU3+X3qJLreTrqQeUn++2MMDxlCAW38Br+ppYnZYU7bQ/6s//XIZ7kC5r09J3a6yYzwL6PlSTYvPuy7wxDn76OkhTFxz8VYnPkw5mg5MPXPIs1AkJ3wekCQYc4c8isjwxJ//7i/BcrnHATf/cFF/iQ7+nTo/Ijgc9p9wogAAAAA" alt="" aria-hidden="true" draggable="false"/>
         </div>
       </div>
@@ -23928,7 +24004,7 @@ const V6_TILE_DEFS = {
   OBSERVATORY: { type: 'OBSERVATORY', badge: '天文台', name: '圓頂天文台', desc: '楓樹地標：隱藏師長 NPC 互動送抽牌或技能卡！', isCorner: true },
   PLAYGROUND:  { type: 'PLAYGROUND',  badge: '操場', name: '藍紅操場',   desc: '楓樹地標：楓樹文化探索（得抽牌/換牌/技能卡/微笑樹能量，無扣分）！', isCorner: true },
   COURTYARD:   { type: 'COURTYARD',   badge: '中庭', name: '八角星中庭', desc: '楓樹地標：友善幸運翻牌（6 張純獎勵策略卡，無扣分）！', isCorner: true },
-  STORY:       { type: 'STORY',       badge: '故事', name: '公共故事線', desc: '任選 1 條公共故事線，最多打出 3 張相容牌（每張 +1 分）！' },
+  STORY:       { type: 'STORY',       badge: '接龍', name: '故事接龍站', desc: '任選 1 本班級故事書，最多打出 3 張相容牌（每張 +1 分）！' },
   SKILL:       { type: 'SKILL',       badge: '技能', name: '技能補給站', desc: '獲得 1 張獨立技能卡（上限 3 張）！' },
   S:           { type: 'S',           badge: 'S',   name: 'S 情境抽牌', desc: '抽取 1 張 S 情境卡加入手牌' },
   B:           { type: 'B',           badge: 'B',   name: 'B 行為抽牌', desc: '抽取 1 張 B 行為卡加入手牌' },
@@ -24100,15 +24176,15 @@ function rollDiceForPlayerV6(state, playerIdx, rng = Math.random, forcedValue = 
   return { dice, guaranteedStory, landedIdx, landedIsStory };
 }
 
-// 建立一條空白公共故事線（統一使用標準 SBIOR 故事線：S → B → I → O → R）
+// 建立一本空白班級故事書（統一使用標準 SBIOR 順序：S → B → I → O → R）
 function createPublicStoryTrack(slotIndex, kind = 'basic', storySeq = 1) {
-  const trackNames = ['公共故事線 A', '公共故事線 B', '公共故事線 C'];
+  const trackNames = ['班級故事書 A', '班級故事書 B', '班級故事書 C'];
   const trackIcons = ['📖', '📘', '📙'];
   return {
     trackId: `TRK-${slotIndex}-${storySeq}`,
     trackSlot: slotIndex,
     kind: 'basic',
-    label: trackNames[slotIndex] || '公共故事線',
+    label: trackNames[slotIndex] || '班級故事書',
     icon: trackIcons[slotIndex] || '📖',
     storySeq,
     slots: ['S', 'B', 'I', 'O', 'R'].map((need, idx) => ({
@@ -24705,7 +24781,7 @@ function triggerLimitedCheerV6(state, playerIdx, rng = Math.random) {
   const maxRoundCheer = Number((state.smileTree.goal * 0.05).toFixed(2));
   const used = Number(state.smileTree.roundCheerEnergyUsed || 0);
   if (used >= maxRoundCheer) {
-    return { ok: false, reason: '本回合全班應援加油值已達上限（+5%），靠完成公共故事讓微笑樹長更快吧！' };
+    return { ok: false, reason: '本回合全班應援加油值已達上限（+5%），靠完成班級故事書讓微笑樹長更快吧！' };
   }
   const perTeamGain = Math.min(
     Number((maxRoundCheer / Math.max(1, state.players.length)).toFixed(2)),
@@ -24780,8 +24856,8 @@ const V6_GAME_MASTER_SLIDES = [
     id: 'welcome',
     artKey: 'hero',
     title: '👋 歡迎來到「V6.0 策略卡牌冒險模式」！',
-    speech: '各位楓樹國小的小冒險家大家好！我是遊戲長鄧達鈞校長！在全新 V6.0 策略卡牌模式裡，大家會拿著自己的手牌，用公平六面骰在校園裡抽牌、換牌、使用角色與師長技能，一起合力把 3 條「公共故事線」拼完整喔！',
-    tts: '各位楓樹國小的小冒險家大家好！我是遊戲長鄧達鈞校長！歡迎來到 V6.0 策略卡牌冒險模式！大家會拿著自己的手牌，用公平六面骰抽牌、換牌、發動技能，一起把中央三條公共故事線拼完整！'
+    speech: '各位楓樹國小的小冒險家大家好！我是遊戲長鄧達鈞校長！在全新 V6.0 策略卡牌模式裡，大家會拿著自己的手牌，在校園裡抽牌、換牌、使用角色與師長技能，一起合力把 3 本「班級故事書」接龍完成喔！',
+    tts: '各位楓樹國小的小冒險家大家好！我是遊戲長鄧達鈞校長！歡迎來到 V6.0 策略卡牌冒險模式！大家會拿著自己的手牌，抽牌、換牌、發動技能，一起把中央三本班級故事書接龍完成！'
   },
   {
     id: 'hand_and_draw',
@@ -24793,16 +24869,16 @@ const V6_GAME_MASTER_SLIDES = [
   {
     id: 'public_tracks',
     artKey: 'idea',
-    title: '📖 三條公共故事線（每 3 擲必進故事線！）',
-    speech: '棋盤中央有 3 條標準公共故事線（都是 S → B → I → O → R！），我們大幅增加了公共故事線格位，而且「每 3 次擲骰子一定會觸發 1 次走到公共故事線」！走到故事線格時，自由挑選任一條故事線，最多打出 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
-    tts: '棋盤中央有三條標準公共故事線，都是 S、B、I、O、R！而且每三次擲骰子，一定會觸發一次走到公共故事線！走到公共故事線格時，可以自由挑選任一條故事線，最多打出三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
+    title: '📖 三本班級故事書（每 3 擲必進故事接龍站！）',
+    speech: '棋盤中央有 3 本大家一起接龍的「班級故事書」（都是 S → B → I → O → R！），而且「每 3 次擲骰子一定會觸發 1 次走到故事接龍站」！走到故事接龍站時，自由挑選任一本故事書，最多打出 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
+    tts: '棋盤中央有三本大家一起接龍的班級故事書，都是 S、B、I、O、R！而且每三次擲骰子，一定會觸發一次走到故事接龍站！走到故事接龍站時，可以自由挑選任一本故事書，最多打出三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
   },
   {
     id: 'tree_and_win',
     artKey: 'cheer',
     title: '🍁 班級微笑樹、角色技能與勝利規則',
-    speech: '所有個人競賽分數都靠合法出牌取得（無押幣下注、無隨機扣分）！每完成一條公共故事，就會存入圖鑑並讓「楓香微笑樹」長大，依序解鎖全班抽牌、技能補給、額外出牌與終極合作任務！先達到目標勝利分數後完成當輪，一起迎接頒獎典禮吧！',
-    tts: '所有個人競賽分數都靠合法出牌取得，沒有押幣下注也沒有隨機扣分！每完成一條公共故事都會讓班級楓香微笑樹長大，解鎖全班福利！先達到目標分數並完成當輪，就會進入盛大頒獎典禮！出發冒險吧！'
+    speech: '所有個人競賽分數都靠合法出牌取得（無押幣下注、無隨機扣分）！每完成一本班級故事書，就會收進書架並讓「楓香微笑樹」長大，依序解鎖全班抽牌、技能補給、額外出牌與終極合作任務！先達到目標勝利分數後完成當輪，一起迎接頒獎典禮吧！',
+    tts: '所有個人競賽分數都靠合法出牌取得，沒有押幣下注也沒有隨機扣分！每完成一本班級故事書都會讓班級楓香微笑樹長大，解鎖全班福利！先達到目標分數並完成當輪，就會進入盛大頒獎典禮！出發冒險吧！'
   }
 ];
 
@@ -25566,17 +25642,17 @@ function createV6BoardController(ctx) {
         }, onDone);
         return;
       }
-      addLog('📖 抵達公共故事線，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
+      addLog('📖 抵達故事接龍站，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
       ctx.audio.sfx.gentleHint();
       ctx.save();
-      openModalShell('📖 公共故事線（目前暫無相容卡牌）', `
+      openModalShell('📖 故事接龍站（目前暫無相容卡牌）', `
         <div style="text-align:center;padding:8px;">
           <div style="font-size:40px;">🌱</div>
           <div style="font-size:16.5px;font-weight:900;color:#4A2B18;margin:6px 0;">
-            目前手牌中還沒有符合 3 條公共故事線的卡牌喔！（<strong>不會扣分</strong>）
+            目前手牌中還沒有可以接上 3 本班級故事書的卡牌喔！（<strong>不會扣分</strong>）
           </div>
           <div style="font-size:13.5px;font-weight:800;color:#6B4D35;background:#FFF4DC;padding:8px 12px;border-radius:12px;border:2px solid #D9A55B;">
-            💡 小提醒：如果下一次抵達故事線依然無法出牌，將免費贈送 1 次「🏪 公開市場交換協助」！
+            💡 小提醒：如果下一次抵達故事接龍站依然無法出牌，將免費贈送 1 次「🏪 公開市場交換協助」！
           </div>
           <button type="button" class="btn-primary" id="v6BlockedOkBtn" style="margin-top:12px;">✨ 沒關係，繼續冒險！</button>
         </div>
@@ -25654,7 +25730,7 @@ function createV6BoardController(ctx) {
         `;
       }).join('');
 
-      openModalShell(`📖 公共故事線出牌（本次已出 ${playedThisVisit} / ${maxPlays} 張・每張 +1 分）`, `
+      openModalShell(`📖 故事接龍站出牌（本次已出 ${playedThisVisit} / ${maxPlays} 張・每張 +1 分）`, `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${trackTabsHTML}</div>
         <div style="background:#FFF8E8;border:2px solid #C89B6E;border-radius:14px;padding:8px;margin-bottom:8px;">
           <div style="font-size:12.5px;font-weight:900;color:#5A3820;margin-bottom:5px;">
@@ -25695,9 +25771,9 @@ function createV6BoardController(ctx) {
         renderBoardView();
 
         if (res.completedStory) {
-          addLog(`🌟 公共故事線【${res.completedStory.label} #${res.completedStory.storySeq}】圓滿完成並存入圖鑑！楓香微笑樹成長，開啟新故事線！`);
+          addLog(`🌟 班級故事書【${res.completedStory.label} #${res.completedStory.storySeq}】圓滿完成並收進班級故事書架！楓香微笑樹成長，開啟全新故事書！`);
           ctx.audio.sfx.victoryFanfare();
-          ctx.showToast(`🌟 完成公共故事並存進圖鑑！班級微笑樹成長囉！`);
+          ctx.showToast(`🌟 完成一本班級故事書並收進書架！微笑樹長大囉！`);
         }
 
         const afterTree = () => {
@@ -26306,8 +26382,8 @@ function createV6BoardController(ctx) {
       isRolling = false;
       const landed = tiles[cp.pos];
       if (isStoryPity) {
-        addLog(`🎯 第 3 次擲骰觸發故事線保底！擲出 ${finalRoll} 點直達【${landed.name}】出牌！`);
-        ctx.showToast(`🎯 第 3 擲保底觸發！擲出 ${finalRoll} 點直達公共故事線！`);
+        addLog(`🎯 第 3 次擲骰觸發故事接龍保底！擲出 ${finalRoll} 點直達【${landed.name}】出牌！`);
+        ctx.showToast(`🎯 第 3 擲保底觸發！擲出 ${finalRoll} 點直達故事接龍站！`);
       } else {
         addLog(`🎲 擲出 ${finalRoll} 點，抵達【${landed.name}】！`);
       }
@@ -26356,12 +26432,12 @@ function createV6BoardController(ctx) {
     renderBoardView();
   }
 
-  // 公共故事圖鑑彈窗
+  // 班級故事書架彈窗
   function openPublicStoryArchiveModal() {
     const list = ctx.state.completedPublicStories || [];
-    openModalShell(`📚 公共故事圖鑑（全班已完成 ${list.length} 條完整故事）`, `
+    openModalShell(`📚 班級故事書架（全班已完成 ${list.length} 本完整故事書）`, `
       ${list.length === 0
-        ? '<div style="text-align:center;padding:20px;font-weight:800;color:#7A5C43;">全班還在努力拼湊第一條公共故事線喔！完成後就會永久收藏在這裡！</div>'
+        ? '<div style="text-align:center;padding:20px;font-weight:800;color:#7A5C43;">全班還在合力接龍第一本班級故事書喔！完成後就會永久收藏在書架裡！</div>'
         : `<div style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;">
             ${list.map(st => `
               <div style="background:#FFF8E8;border:2px solid #C89B6E;border-radius:14px;padding:10px;">
@@ -26417,7 +26493,7 @@ function createV6BoardController(ctx) {
           <div style="flex:1;">
             <div style="font-size:15px;font-weight:900;color:#1F5B2B;">🍁 班級微笑楓香樹協力榮耀（與個人競賽分獨立計算）</div>
             <div style="font-size:13px;font-weight:800;color:#2E6838;margin-top:3px;">
-              目前成長至 <strong>Lv.${smileTree.stage} ${smileTree.stageName}（${smileTree.pct}%）</strong>・全班共合力完成 <strong>${completedPublicStoriesCount} 條</strong>公共故事！
+              目前成長至 <strong>Lv.${smileTree.stage} ${smileTree.stageName}（${smileTree.pct}%）</strong>・全班共合力完成 <strong>${completedPublicStoriesCount} 本</strong>班級故事書！
             </div>
           </div>
         </div>
@@ -26442,8 +26518,8 @@ function createV6BoardController(ctx) {
     const mandatory = !!opts.mandatory;
     const slideHighlights = {
       welcome: [
-        { title: '🎯 每 3 擲必進故事線', desc: '提高故事線格密度，每 3 次投擲骰子一定至少走進 1 次公共故事線！' },
-        { title: '📖 3 條標準公共故事線', desc: '全班合力完成 3 條 S→B→I→O→R 公共故事線，每張合法出牌得 +1 分！' },
+        { title: '🎯 每 3 擲必進故事接龍', desc: '提高故事接龍站密度，每 3 次投擲骰子一定至少走進 1 次故事接龍站！' },
+        { title: '📖 3 本班級故事書', desc: '全班合力完成 3 本 S→B→I→O→R 班級故事書，每張合法出牌得 +1 分！' },
         { title: '🔍 卡片隨時放大', desc: '點擊任何卡片上的「🔍 放大」即可開 4K 超大卡並聽語音！' }
       ],
       hand_and_draw: [
@@ -26457,7 +26533,7 @@ function createV6BoardController(ctx) {
         { title: '🎁 卡手貼心救援', desc: '無相容牌不扣分；連續 2 次無法出牌免費贈送 1 次市場交換！' }
       ],
       tree_and_win: [
-        { title: '🍁 獨立微笑楓香樹', desc: '完成公共故事讓微笑樹升級，依序解鎖全班抽牌、技能與出牌 +1！' },
+        { title: '🍁 獨立微笑楓香樹', desc: '完成班級故事書讓微笑樹升級，依序解鎖全班抽牌、技能與出牌 +1！' },
         { title: '🌟 角色＋師長主動技', desc: 'G1～G4 流派各有被動＋每局 1 次主動；校長與主任同行 40/45 格！' },
         { title: '🏆 達標完成當輪結算', desc: '無押幣下注與隨機扣分，達目標勝利分數並完成當輪即頒獎！' }
       ]
@@ -26576,7 +26652,7 @@ function createV6BoardController(ctx) {
               </div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 開局 4 張（S+B 各 1 + 隨機 2）｜每 3 擲必進公共故事線</span>
+              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 開局 4 張（S+B 各 1 + 隨機 2）｜每 3 擲必進故事接龍站</span>
               <button type="button" class="pill-btn ${boardSize === 40 ? 'on' : ''}" data-v6-bsize="40">40 格</button>
               <button type="button" class="pill-btn ${boardSize === 24 ? 'on' : ''}" data-v6-bsize="24">24 格</button>
             </div>
@@ -26687,11 +26763,11 @@ function createV6BoardController(ctx) {
         });
         fresh.introCompleted = true;
         fresh.introVersion = 6;
-        fresh.rulesRevision = 3;
+        fresh.rulesRevision = 4;
         fresh.charactersChosen = true;
         fresh.audioPrefs = { ...ctx.state.audioPrefs };
         Object.assign(ctx.state, fresh);
-        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 4 張起始手牌（S+B 各 1 張＋隨機 2 張），每 3 擲必進公共故事線（目標：${victoryScore} 分）！`);
+        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 4 張起始手牌（S+B 各 1 張＋隨機 2 張），每 3 擲必進故事接龍站（目標：${victoryScore} 分）！`);
         ctx.save();
         closeModal(true);
         renderBoardView();
@@ -26777,28 +26853,28 @@ function createV6BoardController(ctx) {
               <span class="v6-meta-pill ${ctx.state.finalRoundTriggered ? 'is-final' : ''}">
                 ${ctx.state.finalRoundTriggered ? '🔥 最後一輪衝刺！' : `🏁 第 ${ctx.state.currentRound}${ctx.state.maxRounds > 0 ? `/${ctx.state.maxRounds}` : ''} 回`}
               </span>
-              <span class="v6-meta-pill ${(cp.rollsSinceStory || 0) >= 2 ? 'is-final' : ''}" title="每 3 次擲骰子一定至少走進 1 次公共故事線">
-                ${(cp.rollsSinceStory || 0) >= 2 ? '🎯 本次必進故事線！' : `📖 故事線保底 ${(cp.rollsSinceStory || 0) + 1}/3`}
+              <span class="v6-meta-pill ${(cp.rollsSinceStory || 0) >= 2 ? 'is-final' : ''}" title="每 3 次擲骰子一定至少走進 1 次故事接龍站">
+                ${(cp.rollsSinceStory || 0) >= 2 ? '🎯 本次必進故事接龍！' : `📖 故事接龍保底 ${(cp.rollsSinceStory || 0) + 1}/3`}
               </span>
             </div>
             <div style="font-size:11.5px;font-weight:800;color:#6B4D35;">
-              每 3 次擲骰必走進「📖 公共故事線」，最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張相容牌（每張 +1 分）！
+              每 3 次擲骰必走進「📖 故事接龍站」，最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張相容牌（每張 +1 分）！
             </div>
           </div>
-          <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>${(cp.rollsSinceStory || 0) >= 2 ? '🎯 必進故事線！' : '🎲 擲骰子前進！'}</button>
+          <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>${(cp.rollsSinceStory || 0) >= 2 ? '🎯 必進故事接龍！' : '🎲 擲骰子前進！'}</button>
         </div>
 
         <div class="v6-tracks-board">
           <div class="v6-tracks-header">
-            <span>📖 棋盤中央 3 條公共故事線（點選任一條即時檢視手牌相容燈號）</span>
-            <span>已完成歸檔：${(ctx.state.completedPublicStories || []).length} 條</span>
+            <span>📖 班級故事接龍區（點選任一本故事書，即時檢視手牌相容燈號）</span>
+            <span>已完成收藏：${(ctx.state.completedPublicStories || []).length} 本</span>
           </div>
           ${tracksHTML}
         </div>
 
         <div class="v6-center-tools">
           <button type="button" class="v6-mini-btn" id="v6IntroBtn">📖 規則說明</button>
-          <button type="button" class="v6-mini-btn" id="v6ArchiveBtn">📚 公共故事圖鑑</button>
+          <button type="button" class="v6-mini-btn" id="v6ArchiveBtn">📚 班級故事書架</button>
           <button type="button" class="v6-mini-btn" id="v6AwardBtn">🏆 積分／結算</button>
           <button type="button" class="v6-mini-btn" id="v6SpeedBtn">⚡ 速度 ${charCtrl.getSpeed()}×</button>
           <button type="button" class="v6-mini-btn" id="v6BoardSizeBtn">${boardSize === 40 ? '🎯 切 24 格' : '🎯 切 40 格'}</button>
@@ -26923,7 +26999,7 @@ function createV6BoardController(ctx) {
               ? `<img class="v6-tree-mascot" src="${V5_VISUAL_ASSETS.smileTrees[treeStatus.stage]}" alt="楓香微笑樹"/>`
               : ''}
             <div style="flex:1;min-width:0;">
-              <div style="font-size:12px;font-weight:900;color:#4A2B18;">${treeStatus.stageName}（協力獨立計算・完成公共故事快速長大）</div>
+              <div style="font-size:12px;font-weight:900;color:#4A2B18;">${treeStatus.stageName}（協力獨立計算・完成班級故事書快速長大）</div>
               <div class="progress-track" style="margin-top:4px;"><div class="progress-fill" style="width:${treeStatus.pct}%"></div></div>
               <div class="v6-tree-milestones">
                 <span class="v6-tree-lv-chip ${treeStatus.unlockedLevels.includes(2) ? 'is-unlocked' : ''}">Lv.2 全班抽牌</span>
@@ -29306,7 +29382,7 @@ function bootSBIORV6App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 3 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
+        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 4 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
           return parsed;
         }
       }
@@ -29319,7 +29395,7 @@ function bootSBIORV6App() {
       maxRounds: 15,
       juniorMode: true
     });
-    fresh.rulesRevision = 3;
+    fresh.rulesRevision = 4;
     return fresh;
   }
 
