@@ -10017,10 +10017,127 @@ body[data-version="6.0"] .v6-track-row {
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
-body[data-version="6.0"] .v6-track-row.is-focused {
-  border-color: #D96B16;
-  background: linear-gradient(180deg, #FFFDF5 0%, #FFF3D4 100%);
-  box-shadow: 0 0 0 2.5px rgba(245, 157, 66, 0.36), 0 4px 10px rgba(123, 74, 42, 0.12);
+body[data-version="6.0"] .v6-track-row.track-accent-0 { border-left: 6px solid #E86A42; }
+body[data-version="6.0"] .v6-track-row.track-accent-1 { border-left: 6px solid #3D8CD6; }
+body[data-version="6.0"] .v6-track-row.track-accent-2 { border-left: 6px solid #D9951E; }
+body[data-version="6.0"] .v6-track-row.has-playable {
+  border-color: #3B9B4D;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2FCF3 100%);
+  box-shadow: 0 0 0 2px rgba(59, 155, 77, 0.22);
+}
+body[data-version="6.0"] .v6-track-row.has-explainable {
+  border-color: #E0911F;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF7DE 100%);
+}
+body[data-version="6.0"] .v6-track-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #FFFDF8;
+  flex-shrink: 0;
+  box-shadow: 0 1px 0 rgba(74, 43, 24, 0.25);
+}
+body[data-version="6.0"] .v6-track-badge.track-accent-0 { background: #E86A42; }
+body[data-version="6.0"] .v6-track-badge.track-accent-1 { background: #3D8CD6; }
+body[data-version="6.0"] .v6-track-badge.track-accent-2 { background: #D9951E; }
+
+/* 故事接龍站出牌工作台：三本班級故事書同時全展開橫列＋手牌跨書快速按鈕 */
+body[data-version="6.0"] .v6-bench-tracks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+body[data-version="6.0"] .v6-bench-track-item {
+  background: #FFF9EC;
+  border: 2.5px solid #C89B6E;
+  border-radius: 14px;
+  padding: 6px 10px;
+  display: grid;
+  grid-template-columns: minmax(176px, 0.34fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+body[data-version="6.0"] .v6-bench-track-item.track-accent-0 { border-left: 7px solid #E86A42; }
+body[data-version="6.0"] .v6-bench-track-item.track-accent-1 { border-left: 7px solid #3D8CD6; }
+body[data-version="6.0"] .v6-bench-track-item.track-accent-2 { border-left: 7px solid #D9951E; }
+body[data-version="6.0"] .v6-bench-track-item.has-playable {
+  border-color: #3B9B4D;
+  background: linear-gradient(90deg, #F3FDF4 0%, #FFFDF8 100%);
+  box-shadow: 0 0 0 2px rgba(59, 155, 77, 0.2);
+}
+body[data-version="6.0"] .v6-bench-track-item.has-explainable {
+  border-color: #E0911F;
+  background: linear-gradient(90deg, #FFF8E0 0%, #FFFDF8 100%);
+}
+body[data-version="6.0"] .v6-bench-track-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+body[data-version="6.0"] .v6-bench-track-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #4A2B18;
+}
+body[data-version="6.0"] .v6-bench-track-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+body[data-version="6.0"] .v6-card-track-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 3px;
+}
+body[data-version="6.0"] .v6-track-play-btn {
+  flex: 1 1 auto;
+  min-width: 58px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 2px solid #3B9B4D;
+  background: linear-gradient(180deg, #E8FBE9 0%, #C6F2CB 100%);
+  color: #164F22;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+  white-space: nowrap;
+}
+body[data-version="6.0"] .v6-track-play-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.03);
+}
+body[data-version="6.0"] .v6-track-play-btn.is-explainable {
+  border-color: #D98A1C;
+  background: linear-gradient(180deg, #FFF7D6 0%, #FFE08E 100%);
+  color: #6B3608;
+}
+body[data-version="6.0"] .v6-card-track-hint {
+  margin-top: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #82654A;
+  text-align: center;
+  padding: 4px 2px;
+}
+@media (max-width: 860px) {
+  body[data-version="6.0"] .v6-bench-track-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
 }
 
 body[data-version="6.0"] .v6-track-head {
@@ -10902,6 +11019,10 @@ body[data-version="6.0"] .v6-intro-dot.is-active {
   body[data-version="6.0"] .v6-skill-use-btn { font-size: 16px !important; padding: 8px 12px !important; }
   body[data-version="6.0"] .v6-modal-cards-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; gap: 16px !important; }
   body[data-version="6.0"] .v6-select-card img { height: 186px !important; }
+  body[data-version="6.0"] .v6-bench-track-item { padding: 12px 16px !important; grid-template-columns: minmax(260px, 0.32fr) minmax(0, 1fr) !important; }
+  body[data-version="6.0"] .v6-bench-track-title { font-size: 20px !important; }
+  body[data-version="6.0"] .v6-track-badge { width: 30px !important; height: 30px !important; font-size: 16px !important; }
+  body[data-version="6.0"] .v6-track-play-btn { font-size: 16px !important; padding: 8px 11px !important; }
 
   body[data-version="6.0"] .v5-footer-bar { font-size: 18px !important; padding: 10px 24px !important; }
   body[data-version="6.0"] .v5-footer-pill { font-size: 17px !important; padding: 7px 18px !important; }
@@ -24413,6 +24534,55 @@ function evaluateCardPlayabilityV6(cardId, track, engine, opts = {}) {
   };
 }
 
+// 同時評估單張手牌對全部 3 本班級故事書（A / B / C）的相容狀態，支援三線同時展開跨線出牌
+function evaluateCardAcrossTracksV6(cardId, state, engine, opts = {}) {
+  const shortCodes = ['A', 'B', 'C'];
+  const tracks = state?.storyTracks || [];
+  const perTrack = tracks.map((track, trackIdx) => {
+    const ev = evaluateCardPlayabilityV6(cardId, track, engine, opts);
+    return {
+      trackIdx,
+      shortCode: shortCodes[trackIdx] || String(trackIdx + 1),
+      label: track.label,
+      icon: track.icon,
+      storySeq: track.storySeq,
+      status: ev.status,
+      labelText: ev.label,
+      reason: ev.reason
+    };
+  });
+  const playableTracks = perTrack.filter(x => x.status === 'playable');
+  const explainableTracks = perTrack.filter(x => x.status === 'explainable');
+
+  let bestStatus = 'unplayable';
+  let badgeText = '不可出';
+  let summaryReason = '目前 3 本班級故事書的下一格都不需要這張卡';
+
+  if (playableTracks.length > 0) {
+    bestStatus = 'playable';
+    const codes = playableTracks.map(x => x.shortCode).join('/');
+    badgeText = `可出 ${codes}`;
+    summaryReason = `可直接接上：${playableTracks.map(x => `${x.label}`).join('、')}`;
+    if (explainableTracks.length > 0) {
+      summaryReason += `（說明後也可接：${explainableTracks.map(x => x.shortCode).join('/')}）`;
+    }
+  } else if (explainableTracks.length > 0) {
+    bestStatus = 'explainable';
+    const codes = explainableTracks.map(x => x.shortCode).join('/');
+    badgeText = `說明 ${codes}`;
+    summaryReason = `口頭說明理由後可接上：${explainableTracks.map(x => `${x.label}`).join('、')}`;
+  }
+
+  return {
+    perTrack,
+    playableTracks,
+    explainableTracks,
+    bestStatus,
+    badgeText,
+    summaryReason
+  };
+}
+
 // 從指定分類牌庫抽 1 張唯一實例（牌庫空時自動從對應分類棄牌區洗回，保證絕不產生重複實例）
 function drawCardFromDeckV6(state, cat, rng = Math.random) {
   if (!state.decks[cat]) return null;
@@ -24543,28 +24713,35 @@ function createV6StrategyState(opts = {}) {
       ];
   const teamCount = srcPlayers.length;
 
-  // 從 30 組零重複黃金故事套組中隨機挑選 K = teamCount 組（至少 1 組）
+  // 從 30 組零重複黃金故事套組中隨機挑選至少 3 組（setCount = Math.max(3, teamCount)）
+  // 確保不論 1～5 隊，班級故事書 A / B / C 三條線開局就能同時各有完整連貫卡在場上展開遊玩！
   const validSets = V6_CURATED_STORY_SETS.filter(set =>
     set.every((cid, idx) => state.decks[V6_CORE_CATS[idx]].includes(cid))
   );
-  const pickedSets = shuffleList(validSets, rng).slice(0, teamCount);
+  const setCount = Math.max(3, teamCount);
+  const pickedSets = shuffleList(validSets, rng).slice(0, setCount);
   state.seededStorySets = pickedSets.map(s => [...s]);
 
-  // 先從各牌庫中精準取出這 K 組完整套組的 5K 張牌（嚴格維持實例唯一！）
+  // 先從各牌庫中精準取出這 setCount 組完整套組的 5*setCount 張牌（嚴格維持實例唯一！）
   const pulledSets = pickedSets.map(set => set.map((cid, idx) => takeSpecificFromDeckV6(state, V6_CORE_CATS[idx], cid)));
 
   // 準備每位玩家的 4 張手牌容器，並將套組卡片錯開打散分配！
   const hands = Array.from({ length: teamCount }, () => []);
-  const leftoverSetCards = []; // 沒直接進手牌的套組關鍵 I/O/R 卡，優先放公開市場與牌庫頂！
+  const leftoverSetCards = []; // 沒直接進手牌的套組關鍵卡，優先放公開市場與牌庫最上方！
 
   if (teamCount === 1 && pulledSets.length >= 1) {
-    // 單隊模式：直接拿到該組完整的 S, B, I, O 四張，R 放公開交換市場！
+    // 單隊模式：拿到第 0 組的 S, B, I, O 四張（必含 S+B），其餘 R 與第 1/2 組套組放入公開市場與牌庫頂，三條線隨時同時展開！
     const [sId, bId, iId, oId, rId] = pulledSets[0];
     [sId, bId, iId, oId].forEach(id => { if (id) hands[0].push(id); });
     if (rId) leftoverSetCards.push({ cat: 'R', id: rId });
-  } else if (pulledSets.length === teamCount) {
+    for (let sIdx = 1; sIdx < pulledSets.length; sIdx++) {
+      pulledSets[sIdx].forEach((id, catIdx) => {
+        if (id) leftoverSetCards.push({ cat: V6_CORE_CATS[catIdx], id });
+      });
+    }
+  } else if (pulledSets.length >= teamCount) {
     // 多人模式（2~5 隊）：
-    // 1) 每隊先拿到 1 張 S（第 i 組）與 1 張 B（刻意錯開拿第 (i+1)%N 組的 B！鼓勵全班接力與交換互動！）
+    // 1) 每隊先拿到 1 張 S（第 i 組）與 1 張 B（刻意錯開拿第 (i+1)%teamCount 組的 B！鼓勵全班接力與交換互動！）
     const iorPool = [];
     for (let i = 0; i < teamCount; i++) {
       const sId = pulledSets[i][0];
@@ -24575,7 +24752,7 @@ function createV6StrategyState(opts = {}) {
       if (pulledSets[i][3]) iorPool.push({ cat: 'O', id: pulledSets[i][3] });
       if (pulledSets[i][4]) iorPool.push({ cat: 'R', id: pulledSets[i][4] });
     }
-    // 2) 將這 N 組的 I / O / R 卡（共 3N 張）徹底打散，每人各分 2 張（共 2N 張），剩餘 N 張留進公開市場／牌庫頂！
+    // 2) 將前 teamCount 組的 I / O / R 卡打散，每人各分 2 張，剩餘留進公開市場／牌庫頂
     const shuffledIOR = shuffleList(iorPool, rng);
     let cursor = 0;
     for (let round = 0; round < 2; round++) {
@@ -24587,6 +24764,12 @@ function createV6StrategyState(opts = {}) {
     }
     while (cursor < shuffledIOR.length) {
       leftoverSetCards.push(shuffledIOR[cursor++]);
+    }
+    // 3) 若 teamCount < 3（如 2 隊），將多出的第 3 組完整套組放入公開市場與牌庫頂端，讓三條線同步展開！
+    for (let sIdx = teamCount; sIdx < pulledSets.length; sIdx++) {
+      pulledSets[sIdx].forEach((id, catIdx) => {
+        if (id) leftoverSetCards.push({ cat: V6_CORE_CATS[catIdx], id });
+      });
     }
   } else {
     // 安全退路（若自訂精簡牌庫不足時）：依原 4 張規則補齊
@@ -24627,12 +24810,12 @@ function createV6StrategyState(opts = {}) {
     cheerCount: 0
   }));
 
-  // 將未直接發進手牌的套組關鍵卡，優先放入公開交換市場對應槽位，若該槽已有卡則放回該分類牌庫最上方（drawCardFromDeckV6 用 pop()，故 push 到尾端即下一張立刻抽到！）
+  // 將未直接發進手牌的套組關鍵卡，優先放入公開交換市場對應槽位，若該槽已有卡則放回該分類牌庫最上方（drawCardFromDeckV6 用 shift()，故 unshift 到頂端即下一張立刻抽到！）
   for (const item of leftoverSetCards) {
     if (!state.market[item.cat]) {
       state.market[item.cat] = item.id;
     } else {
-      state.decks[item.cat].push(item.id);
+      state.decks[item.cat].unshift(item.id);
     }
   }
 
@@ -25128,9 +25311,9 @@ const V6_GAME_MASTER_SLIDES = [
   {
     id: 'public_tracks',
     artKey: 'idea',
-    title: '📖 三本班級故事書（每 3 擲必進故事接龍站！）',
-    speech: '棋盤中央有 3 本大家一起接龍的「班級故事書」（都是 S → B → I → O → R！），而且「每 3 次擲骰子一定會觸發 1 次走到故事接龍站」！走到故事接龍站時，自由挑選任一本故事書，最多打出 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
-    tts: '棋盤中央有三本大家一起接龍的班級故事書，都是 S、B、I、O、R！而且每三次擲骰子，一定會觸發一次走到故事接龍站！走到故事接龍站時，可以自由挑選任一本故事書，最多打出三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
+    title: '📖 三本班級故事書同時展開（每 3 擲必進故事接龍站！）',
+    speech: '棋盤中央有 3 本「班級故事書 A / B / C」（都是 S → B → I → O → R！）同時展開一起遊玩！而且「每 3 次擲骰子一定會觸發 1 次走到故事接龍站」！走到故事接龍站時，三條故事線一次全展開，你可以自由跨書連續打出最多 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
+    tts: '棋盤中央有三本班級故事書 A、B、C，可以三條線同時展開一起遊玩！而且每三次擲骰子，一定會觸發一次走到故事接龍站！走到故事接龍站時，三本故事書會一起展開，你可以自由跨線連續打出最多三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
   },
   {
     id: 'tree_and_win',
@@ -26039,7 +26222,7 @@ function createV6BoardController(ctx) {
     }
   }
 
-  // 核心玩法：公共故事線出牌工作台（踩中 STORY 格開啟，最多出 3 張＋三態相容＋連兩次無牌可出送免費市場交換！）
+  // 核心玩法：三本班級故事書同時展開出牌工作台（踩中 STORY 格開啟，三條線全展開、可自由跨書連續出最多 3+ 張＋連兩次無牌送免費市場交換！）
   function openPublicStoryPlayModal(playerIdx, onDone) {
     const pl = ctx.state.players[playerIdx];
     // 套用先前由驚喜事件累積的「下一次故事接龍福利」
@@ -26052,8 +26235,7 @@ function createV6BoardController(ctx) {
       pl.bonusNextStoryPlay = 0;
     }
     let playedThisVisit = 0;
-    let activeTrackIdx = focusedTrackIdx;
-    let pendingExplainCardId = null;
+    let pendingExplain = null; // { cardId, trackIdx }
 
     const hasAnyInitially = hasAnyPlayableCardAcrossTracksV6(ctx.state, pl, ctx.engine);
     if (!hasAnyInitially) {
@@ -26093,47 +26275,64 @@ function createV6BoardController(ctx) {
     }
 
     const drawPlayBench = () => {
-      const track = ctx.state.storyTracks[activeTrackIdx];
       const remPlays = Math.max(0, maxPlays - playedThisVisit);
-      const needNow = track.slots[track.nextSlotIndex]?.need;
+      const shortCodes = ['A', 'B', 'C'];
 
-      const trackTabsHTML = ctx.state.storyTracks.map((tr, ti) => {
+      // 同時展開全部 3 本班級故事書（A / B / C），不再藏在分頁裡！
+      const allTracksHTML = ctx.state.storyTracks.map((tr, ti) => {
         const nextNeed = tr.slots[tr.nextSlotIndex]?.need || '完成';
-        const playableCnt = pl.hand.filter(cid => {
-          const ev = evaluateCardPlayabilityV6(cid, tr, ctx.engine, { freeExplain: !!pl.turnFreeExplain });
-          return ev.status === 'playable' || ev.status === 'explainable';
-        }).length;
+        const directCnt = pl.hand.filter(cid =>
+          evaluateCardPlayabilityV6(cid, tr, ctx.engine, { freeExplain: !!pl.turnFreeExplain }).status === 'playable'
+        ).length;
+        const explainCnt = pl.hand.filter(cid =>
+          evaluateCardPlayabilityV6(cid, tr, ctx.engine, { freeExplain: !!pl.turnFreeExplain }).status === 'explainable'
+        ).length;
+        const trackCardIds = tr.slots.map(x => x.cardId).filter(Boolean).join(',');
+        const slotsHTML = tr.slots.map((sl, si) => {
+          const card = sl.cardId ? ctx.engine.byId(sl.cardId) : null;
+          const isNext = si === tr.nextSlotIndex;
+          return `
+            <div class="v6-slot-pill ${card ? 'is-filled' : (isNext ? 'is-next' : '')}" ${card ? `data-v6-zoom-card="${card.id}" data-v6-zoom-list="${trackCardIds}" title="點擊放大檢視已出卡片"` : ''}>
+              ${card
+                ? `${getCardImageSrc(card, ctx) ? `<img class="v6-slot-thumb" src="${getCardImageSrc(card, ctx)}" alt="${card.name}"/>` : ''}<div class="v6-slot-name" title="${formatCardCode(card.id)} ${card.name}">${formatCardCode(card.id)} ${card.name}</div>`
+                : `<span class="v6-cat-tag cat-${sl.need}">${CAT_LABELS[sl.need] || sl.need}</span><div style="font-size:10px;font-weight:900;margin-top:2px;">${isNext ? '👉 待接龍' : '未解鎖'}</div>`}
+            </div>
+          `;
+        }).join('');
+        const statusChip = directCnt > 0
+          ? `<span class="v6-state-chip state-playable">🟢 手牌可直出 ${directCnt} 張</span>`
+          : (explainCnt > 0
+              ? `<span class="v6-state-chip state-explainable">🟡 可說明接 ${explainCnt} 張</span>`
+              : `<span class="v6-state-chip state-unplayable">⚪ 暫無可接</span>`);
         return `
-          <button type="button" class="pill-btn ${ti === activeTrackIdx ? 'on' : ''}" data-bench-track="${ti}" style="flex:1;min-width:140px;">
-            ${tr.icon} ${tr.label} #${tr.storySeq}（缺 ${CAT_LABELS[nextNeed] || nextNeed}｜可出 ${playableCnt}）
-          </button>
-        `;
-      }).join('');
-
-      const trackSlotsHTML = track.slots.map((sl, si) => {
-        const card = sl.cardId ? ctx.engine.byId(sl.cardId) : null;
-        const isNext = si === track.nextSlotIndex;
-        return `
-          <div class="v6-slot-pill ${card ? 'is-filled' : (isNext ? 'is-next' : '')}" style="min-height:76px;">
-            <span class="v6-cat-tag cat-${sl.need}" style="margin-bottom:2px;">${CAT_LABELS[sl.need] || sl.need}</span>
-            ${card
-              ? `${getCardImageSrc(card, ctx) ? `<img class="v6-slot-thumb" src="${getCardImageSrc(card, ctx)}" alt="${card.name}"/>` : ''}<div class="v6-slot-name" title="${card.name}">${card.name}</div>`
-              : `<div style="font-size:11px;font-weight:900;">${isNext ? '👉 待出牌' : '未解鎖'}</div>`}
+          <div class="v6-bench-track-item track-accent-${ti} ${directCnt > 0 ? 'has-playable' : (explainCnt > 0 ? 'has-explainable' : '')}">
+            <div class="v6-bench-track-meta">
+              <div class="v6-bench-track-title">
+                <span class="v6-track-badge track-accent-${ti}">${shortCodes[ti] || ti + 1}</span>
+                <span>${tr.icon} ${tr.label} #${tr.storySeq}</span>
+              </div>
+              <div class="v6-bench-track-badges">
+                <span class="v6-track-need-chip">下一格：${CAT_LABELS[nextNeed] || nextNeed}</span>
+                ${statusChip}
+              </div>
+            </div>
+            <div class="v6-track-slots">${slotsHTML}</div>
           </div>
         `;
       }).join('');
 
-      const explainBoxHTML = pendingExplainCardId ? (() => {
-        const ec = ctx.engine.byId(pendingExplainCardId);
+      const explainBoxHTML = pendingExplain ? (() => {
+        const ec = ctx.engine.byId(pendingExplain.cardId);
+        const targetTr = ctx.state.storyTracks[pendingExplain.trackIdx];
         return `
           <div style="background:#FFF6D6;border:2.5px solid #D98A1C;border-radius:14px;padding:10px 12px;margin:8px 0;">
             <div style="font-size:14px;font-weight:900;color:#784208;margin-bottom:6px;">
-              🟡 創意延伸出牌：【${ec?.name || ''}】— 請說說看「為什麼這張卡可以接在這個故事後面」？
+              🟡 創意延伸出牌：【${ec?.name || ''}】➜ 接進【${targetTr?.icon || '📖'} ${targetTr?.label || ''}】— 請說說看「為什麼這張卡可以接在這個故事後面」？
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input type="text" id="v6ExplainInput" placeholder="口頭向大家說明即可，或打一句簡短理由…" style="flex:1;min-width:200px;padding:7px 10px;border-radius:10px;border:2px solid #C78A28;font-size:13.5px;font-weight:700;"/>
               <button type="button" class="btn-secondary" id="v6CancelExplainBtn">取消</button>
-              <button type="button" class="btn-primary" id="v6ConfirmExplainBtn">✅ 說明完成，打出得分 +1！</button>
+              <button type="button" class="btn-primary" id="v6ConfirmExplainBtn">✅ 說明完成，接進 ${shortCodes[pendingExplain.trackIdx]} 得 +1 分！</button>
             </div>
           </div>
         `;
@@ -26142,35 +26341,55 @@ function createV6BoardController(ctx) {
       const handHTML = pl.hand.map(cid => {
         const card = ctx.engine.byId(cid);
         if (!card) return '';
-        const ev = remPlays > 0
-          ? evaluateCardPlayabilityV6(cid, track, ctx.engine, { freeExplain: !!pl.turnFreeExplain })
-          : { status: 'unplayable', label: '已達出牌上限', reason: '本次故事線出牌次數已用完' };
-        const badgeIcon = ev.status === 'playable' ? '🟢' : (ev.status === 'explainable' ? '🟡' : '⚪');
+        const across = remPlays > 0
+          ? evaluateCardAcrossTracksV6(cid, ctx.state, ctx.engine, { freeExplain: !!pl.turnFreeExplain })
+          : {
+              perTrack: [],
+              playableTracks: [],
+              explainableTracks: [],
+              bestStatus: 'unplayable',
+              badgeText: '已達上限',
+              summaryReason: '本次故事線出牌次數已用完'
+            };
+        const badgeIcon = across.bestStatus === 'playable' ? '🟢' : (across.bestStatus === 'explainable' ? '🟡' : '⚪');
+        const actionTargets = across.perTrack.filter(x => x.status === 'playable' || x.status === 'explainable');
+        const trackBtnsHTML = remPlays <= 0
+          ? `<div class="v6-card-track-hint">本次已達出牌上限</div>`
+          : (actionTargets.length > 0
+              ? `<div class="v6-card-track-btns">
+                  ${actionTargets.map(t => `
+                    <button type="button"
+                      class="v6-track-play-btn is-${t.status} track-accent-${t.trackIdx}"
+                      data-play-cid="${cid}"
+                      data-play-track="${t.trackIdx}"
+                      data-play-status="${t.status}"
+                      title="${t.label}：${t.reason}">
+                      ${t.status === 'playable' ? `🟢 接 ${t.shortCode}` : `🟡 說明接 ${t.shortCode}`}
+                    </button>
+                  `).join('')}
+                </div>`
+              : `<div class="v6-card-track-hint">三本書目前皆不需此類卡</div>`);
+
+        const singleTarget = actionTargets.length === 1 ? actionTargets[0] : null;
         return `
-          <div class="v6-select-card state-${ev.status}" data-play-cid="${cid}" data-play-status="${ev.status}" title="${ev.reason}">
+          <div class="v6-select-card state-${across.bestStatus}" ${singleTarget ? `data-quick-cid="${cid}" data-quick-track="${singleTarget.trackIdx}" data-quick-status="${singleTarget.status}"` : ''} title="${across.summaryReason}">
             <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${cid}" data-v6-zoom-list="${pl.hand.join(',')}" title="放大檢視卡片（不離開出牌工作台）">🔍 放大</button>
             <div class="v6-hand-card-top">
               <span class="v6-cat-tag cat-${card.category}">${formatCardCode(card.id)}</span>
-              <span class="v6-state-chip state-${ev.status}">${badgeIcon} ${ev.label}</span>
+              <span class="v6-state-chip state-${across.bestStatus}">${badgeIcon} ${across.badgeText}</span>
             </div>
             ${renderCardThumbHTML(card, ctx, '')}
             <div class="v6-hand-title card-text-speakable" data-card-id="${card.id}">🔊 ${card.name}</div>
-            <div style="font-size:11px;color:#6B4D35;font-weight:700;">${ev.reason}</div>
+            ${trackBtnsHTML}
           </div>
         `;
       }).join('');
 
-      openModalShell(`📖 故事接龍站出牌（本次已出 ${playedThisVisit} / ${maxPlays} 張・每張 +1 分）`, `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${trackTabsHTML}</div>
-        <div style="background:#FFF8E8;border:2px solid #C89B6E;border-radius:14px;padding:8px;margin-bottom:8px;">
-          <div style="font-size:12.5px;font-weight:900;color:#5A3820;margin-bottom:5px;">
-            目前檢視：${track.icon} <strong>${track.label} #${track.storySeq}</strong>（下一格需要：<strong>${CAT_LABELS[needNow] || needNow}</strong>）
-          </div>
-          <div class="v6-track-slots">${trackSlotsHTML}</div>
-        </div>
+      openModalShell(`📖 故事接龍站・三線同時展開（已出 ${playedThisVisit} / ${maxPlays} 張・每張 +1 分）`, `
+        <div class="v6-bench-tracks-stack">${allTracksHTML}</div>
         ${explainBoxHTML}
-        <div style="font-size:12.5px;font-weight:900;color:#5A3820;">
-          🖐️ 點選 🟢 可出牌 直接打出，或點選 🟡 說明後可出牌 說出理由再打出（本隊目前競賽分：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
+        <div style="font-size:12.5px;font-weight:900;color:#5A3820;margin-top:6px;">
+          🖐️ 3 本班級故事書同時展開！直接點選卡片下方的 <strong>🟢 接 A / B / C</strong>（或 <strong>🟡 說明接</strong>），可自由跨書連續出牌（目前競賽分：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
         </div>
         <div class="v6-modal-cards-grid">${handHTML}</div>
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
@@ -26180,23 +26399,15 @@ function createV6BoardController(ctx) {
         </div>
       `, { locked: true });
 
-      document.querySelectorAll('[data-bench-track]').forEach(btn => {
-        btn.onclick = () => {
-          activeTrackIdx = Number(btn.dataset.benchTrack);
-          focusedTrackIdx = activeTrackIdx;
-          pendingExplainCardId = null;
-          ctx.audio.sfx.select();
-          drawPlayBench();
-        };
-      });
-
-      const handlePlaySuccess = (res) => {
+      const handlePlaySuccess = (res, usedTrackIdx) => {
         playedThisVisit += 1;
-        pendingExplainCardId = null;
+        pendingExplain = null;
+        focusedTrackIdx = usedTrackIdx;
         const c = ctx.engine.byId(res.cardId);
-        addLog(`📖 在【${ctx.state.storyTracks[activeTrackIdx].label}】打出【${c?.name || res.cardId}】（🏆 +1 分，目前 ${pl.score} 分）`);
+        const trLabel = res.completedStory ? res.completedStory.label : ctx.state.storyTracks[usedTrackIdx].label;
+        addLog(`📖 在【${trLabel}】打出【${c?.name || res.cardId}】（🏆 +1 分，目前 ${pl.score} 分）`);
         ctx.audio.sfx.matchSuccess();
-        ctx.audio.speak(`成功打出${c?.name || ''}，獲得一分！`);
+        ctx.audio.speak(`成功在${trLabel}打出${c?.name || ''}，獲得一分！`);
         ctx.save();
         renderBoardView();
 
@@ -26228,36 +26439,48 @@ function createV6BoardController(ctx) {
         }
       };
 
-      document.querySelectorAll('[data-play-cid]').forEach(el => {
-        el.onclick = () => {
-          const cid = el.dataset.playCid;
-          const st = el.dataset.playStatus;
-          if (st === 'unplayable' || remPlays <= 0) {
-            ctx.audio.sfx.gentleHint();
-            return;
-          }
-          if (st === 'explainable') {
-            pendingExplainCardId = cid;
-            ctx.audio.sfx.select();
-            drawPlayBench();
-            return;
-          }
-          const res = playCardToTrackV6(ctx.state, playerIdx, cid, activeTrackIdx, ctx.engine);
-          if (res.ok) handlePlaySuccess(res);
+      const triggerPlayAction = (cid, trackIdx, st) => {
+        if (st === 'unplayable' || remPlays <= 0) {
+          ctx.audio.sfx.gentleHint();
+          return;
+        }
+        if (st === 'explainable') {
+          pendingExplain = { cardId: cid, trackIdx };
+          ctx.audio.sfx.select();
+          drawPlayBench();
+          return;
+        }
+        const res = playCardToTrackV6(ctx.state, playerIdx, cid, trackIdx, ctx.engine);
+        if (res.ok) handlePlaySuccess(res, trackIdx);
+      };
+
+      document.querySelectorAll('[data-play-cid][data-play-track]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          triggerPlayAction(btn.dataset.playCid, Number(btn.dataset.playTrack), btn.dataset.playStatus);
+        };
+      });
+      // 若手牌只對唯一一本故事書可出，點擊卡片空白處也能直接一鍵出牌！
+      document.querySelectorAll('[data-quick-cid][data-quick-track]').forEach(cardEl => {
+        cardEl.onclick = (e) => {
+          if (e.target.closest('button') || e.target.closest('.card-text-speakable')) return;
+          triggerPlayAction(cardEl.dataset.quickCid, Number(cardEl.dataset.quickTrack), cardEl.dataset.quickStatus);
         };
       });
 
       const cancelExp = document.getElementById('v6CancelExplainBtn');
-      if (cancelExp) cancelExp.onclick = () => { pendingExplainCardId = null; drawPlayBench(); };
+      if (cancelExp) cancelExp.onclick = () => { pendingExplain = null; drawPlayBench(); };
       const confirmExp = document.getElementById('v6ConfirmExplainBtn');
-      if (confirmExp) {
+      if (confirmExp && pendingExplain) {
         confirmExp.onclick = () => {
+          const targetIdx = pendingExplain.trackIdx;
+          const targetCid = pendingExplain.cardId;
           const txt = document.getElementById('v6ExplainInput')?.value?.trim() || '已完成口頭說明創意連結';
-          const res = playCardToTrackV6(ctx.state, playerIdx, pendingExplainCardId, activeTrackIdx, ctx.engine, {
+          const res = playCardToTrackV6(ctx.state, playerIdx, targetCid, targetIdx, ctx.engine, {
             explanationAccepted: true,
             explanation: txt
           });
-          if (res.ok) handlePlaySuccess(res);
+          if (res.ok) handlePlaySuccess(res, targetIdx);
         };
       }
 
@@ -26961,7 +27184,7 @@ function createV6BoardController(ctx) {
     const slideHighlights = {
       welcome: [
         { title: '🎯 每 3 擲必進故事接龍', desc: '提高故事接龍站密度，每 3 次投擲骰子一定至少走進 1 次故事接龍站！' },
-        { title: '📖 3 本班級故事書', desc: '全班合力完成 3 本 S→B→I→O→R 班級故事書，每張合法出牌得 +1 分！' },
+        { title: '📖 3 本班級故事書同時開玩', desc: 'A / B / C 三條故事線一次全部展開，自由跨書接龍出牌，每張合法出牌得 +1 分！' },
         { title: '🔍 卡片隨時放大', desc: '點擊任何卡片上的「🔍 放大」即可開 4K 超大卡並聽語音！' }
       ],
       hand_and_draw: [
@@ -27245,7 +27468,7 @@ function createV6BoardController(ctx) {
         });
         fresh.introCompleted = true;
         fresh.introVersion = 6;
-        fresh.rulesRevision = 5;
+        fresh.rulesRevision = 6;
         fresh.charactersChosen = true;
         fresh.audioPrefs = { ...ctx.state.audioPrefs };
         Object.assign(ctx.state, fresh);
@@ -27291,14 +27514,27 @@ function createV6BoardController(ctx) {
       </div>
     `).join('');
 
-    // 2. 棋盤中央：擲骰控制列 ＋ 3 條公共故事線追蹤板
+    // 2. 棋盤中央：擲骰控制列 ＋ 3 本班級故事書同時展開追蹤板
+    const shortCodes = ['A', 'B', 'C'];
     const tracksHTML = ctx.state.storyTracks.map((tr, ti) => {
       const nextNeed = tr.slots[tr.nextSlotIndex]?.need || '完成';
-      const isFocused = ti === focusedTrackIdx;
+      const directCnt = cp.hand.filter(cid =>
+        evaluateCardPlayabilityV6(cid, tr, ctx.engine, { freeExplain: !!cp.turnFreeExplain }).status === 'playable'
+      ).length;
+      const explainCnt = cp.hand.filter(cid =>
+        evaluateCardPlayabilityV6(cid, tr, ctx.engine, { freeExplain: !!cp.turnFreeExplain }).status === 'explainable'
+      ).length;
+      const availPill = directCnt > 0
+        ? `<span class="v6-state-chip state-playable">🟢 可出 ${directCnt}</span>`
+        : (explainCnt > 0 ? `<span class="v6-state-chip state-explainable">🟡 說明 ${explainCnt}</span>` : '');
       return `
-        <div class="v6-track-row ${isFocused ? 'is-focused' : ''}" data-focus-track="${ti}">
+        <div class="v6-track-row track-accent-${ti} ${directCnt > 0 ? 'has-playable' : (explainCnt > 0 ? 'has-explainable' : '')}" data-focus-track="${ti}">
           <div class="v6-track-head">
-            <span>${tr.icon} ${tr.label} #${tr.storySeq} ${isFocused ? '（檢視相容中）' : ''}</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">
+              <span class="v6-track-badge track-accent-${ti}">${shortCodes[ti] || ti + 1}</span>
+              <span>${tr.icon} ${tr.label} #${tr.storySeq}</span>
+              ${availPill}
+            </span>
             <span class="v6-track-need-chip">下一格：${CAT_LABELS[nextNeed] || nextNeed}</span>
           </div>
           <div class="v6-track-slots">
@@ -27348,7 +27584,7 @@ function createV6BoardController(ctx) {
 
         <div class="v6-tracks-board">
           <div class="v6-tracks-header">
-            <span>📖 班級故事接龍區（點選任一本故事書，即時檢視手牌相容燈號）</span>
+            <span>📖 班級故事接龍區（A / B / C 三線同時展開・手牌即時對應全部三本書！）</span>
             <span>已完成收藏：${(ctx.state.completedPublicStories || []).length} 本</span>
           </div>
           ${tracksHTML}
@@ -27524,10 +27760,9 @@ function createV6BoardController(ctx) {
       }
     }
 
-    // 4. 底部工作區：最多 8 張核心手牌（三態相容標示）＋ 最多 3 張獨立技能卡
+    // 4. 底部工作區：最多 8 張核心手牌（同時顯示 A / B / C 三本故事書跨線燈號）＋ 最多 3 張獨立技能卡
     const dockEl = document.getElementById('v6HandDock');
     if (dockEl) {
-      const focusTrack = ctx.state.storyTracks[focusedTrackIdx] || ctx.state.storyTracks[0];
       const handCardsHTML = Array.from({ length: V6_HAND_LIMIT }, (_, slotI) => {
         const cid = cp.hand[slotI];
         if (!cid) {
@@ -27535,14 +27770,14 @@ function createV6BoardController(ctx) {
         }
         const card = ctx.engine.byId(cid);
         if (!card) return '';
-        const ev = evaluateCardPlayabilityV6(cid, focusTrack, ctx.engine, { freeExplain: !!cp.turnFreeExplain });
-        const badgeIcon = ev.status === 'playable' ? '🟢' : (ev.status === 'explainable' ? '🟡' : '⚪');
+        const across = evaluateCardAcrossTracksV6(cid, ctx.state, ctx.engine, { freeExplain: !!cp.turnFreeExplain });
+        const badgeIcon = across.bestStatus === 'playable' ? '🟢' : (across.bestStatus === 'explainable' ? '🟡' : '⚪');
         return `
-          <div class="v6-hand-card state-${ev.status}" title="${ev.reason}">
+          <div class="v6-hand-card state-${across.bestStatus}" title="${across.summaryReason}">
             <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${card.id}" data-v6-zoom-list="${cp.hand.join(',')}" title="放大檢視這張手牌">🔍 放大</button>
             <div class="v6-hand-card-top">
               <span class="v6-cat-tag cat-${card.category}">${formatCardCode(card.id)}</span>
-              <span class="v6-state-chip state-${ev.status}">${badgeIcon} ${ev.status === 'playable' ? '可出' : (ev.status === 'explainable' ? '說明出' : '不可出')}</span>
+              <span class="v6-state-chip state-${across.bestStatus}">${badgeIcon} ${across.badgeText}</span>
             </div>
             <div data-v6-zoom-card="${card.id}" data-v6-zoom-list="${cp.hand.join(',')}" style="cursor:pointer;">${renderCardThumbHTML(card, ctx, 'v6-hand-img')}</div>
             <div class="v6-hand-title card-text-speakable" data-card-id="${card.id}" title="🔊 點擊文字朗讀語音">🔊 ${card.name}</div>
@@ -27571,11 +27806,11 @@ function createV6BoardController(ctx) {
       dockEl.innerHTML = `
         <div>
           <div class="v6-dock-head">
-            <span>🖐️ 「${cp.name}」的核心手牌（${cp.hand.length} / ${V6_HAND_LIMIT} 張）— 對應【${focusTrack.icon} ${focusTrack.label} #${focusTrack.storySeq}】</span>
+            <span>🖐️ 「${cp.name}」的核心手牌（${cp.hand.length} / ${V6_HAND_LIMIT} 張）— 同時對應【📖 故事書 A / 📘 B / 📙 C】</span>
             <span class="v6-legend-row">
-              <span class="v6-leg-dot is-playable">🟢 可出牌</span>
-              <span class="v6-leg-dot is-explainable">🟡 說明後可出牌</span>
-              <span class="v6-leg-dot is-unplayable">⚪ 暫時不可出牌</span>
+              <span class="v6-leg-dot is-playable">🟢 可出牌（標示可接哪幾本書）</span>
+              <span class="v6-leg-dot is-explainable">🟡 說明後可出</span>
+              <span class="v6-leg-dot is-unplayable">⚪ 暫時不可出</span>
             </span>
           </div>
           <div class="v6-hand-cards-row">${handCardsHTML}</div>
@@ -29865,7 +30100,7 @@ function bootSBIORV6App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 5 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
+        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 6 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
           return parsed;
         }
       }
@@ -29878,7 +30113,7 @@ function bootSBIORV6App() {
       maxRounds: 15,
       juniorMode: true
     });
-    fresh.rulesRevision = 5;
+    fresh.rulesRevision = 6;
     return fresh;
   }
 
