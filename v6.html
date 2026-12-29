@@ -10133,6 +10133,66 @@ body[data-version="6.0"] .v6-card-track-hint {
   text-align: center;
   padding: 4px 2px;
 }
+
+/* 10 秒智慧小幫手提示橫幅與溫柔金色推薦光暈（加速課堂節奏、不製造催促壓力） */
+body[data-version="6.0"] .v6-smart-hint-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 2.5px solid #E0911F;
+  background: linear-gradient(90deg, #FFF7CC 0%, #FFE89A 100%);
+  color: #5A2E08;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(224, 145, 31, 0.25);
+  animation: v6CardPop 0.28s ease-out;
+}
+body[data-version="6.0"] .v6-smart-hint-banner .v6-hint-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+body[data-version="6.0"] .v6-hint-highlight {
+  position: relative !important;
+  outline: 3.5px solid #F5A31A !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(255, 206, 72, 0.42), 0 8px 20px rgba(224, 145, 31, 0.35) !important;
+  animation: v6HintGlow 1.15s ease-in-out infinite !important;
+  z-index: 8;
+}
+body[data-version="6.0"] .v6-hint-highlight[data-hint-tag]::after {
+  content: attr(data-hint-tag);
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #FFDF5D 0%, #F59B1A 100%);
+  color: #4A2106;
+  border: 2px solid #7B4A2A;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 6px rgba(74, 43, 24, 0.26);
+  pointer-events: none;
+  z-index: 12;
+}
+@keyframes v6HintGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(255, 206, 72, 0.35), 0 6px 16px rgba(224, 145, 31, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(255, 206, 72, 0.62), 0 10px 24px rgba(224, 145, 31, 0.48);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-version="6.0"] .v6-hint-highlight {
+    animation: none !important;
+  }
+}
 @media (max-width: 860px) {
   body[data-version="6.0"] .v6-bench-track-item {
     grid-template-columns: 1fr;
@@ -24592,6 +24652,69 @@ function evaluateCardAcrossTracksV6(cardId, state, engine, opts = {}) {
   };
 }
 
+// 10 秒智慧提示演算法（故事接龍出牌推薦）：優先推薦能收尾完成故事書的綠燈卡 > 推進最高進度故事書的綠燈卡 > 其他綠燈卡 > 黃燈說明卡
+function recommendBestPlayV6(state, playerIdx, engine) {
+  const player = state?.players?.[playerIdx];
+  if (!player || !Array.isArray(player.hand) || player.hand.length === 0) return null;
+  const opts = { freeExplain: !!player.turnFreeExplain };
+  const shortCodes = ['A', 'B', 'C'];
+  let best = null;
+
+  for (const cid of player.hand) {
+    const across = evaluateCardAcrossTracksV6(cid, state, engine, opts);
+    for (const t of across.perTrack) {
+      if (t.status !== 'playable' && t.status !== 'explainable') continue;
+      const track = state.storyTracks[t.trackIdx];
+      const filled = Number(track?.nextSlotIndex || 0);
+      const totalSlots = Number(track?.slots?.length || 5);
+      const isFinisher = filled === totalSlots - 1;
+      const score =
+        (isFinisher ? 200 : 0) +
+        (t.status === 'playable' ? 80 : 20) +
+        filled * 15;
+      if (!best || score > best.score) {
+        best = {
+          cardId: cid,
+          trackIdx: t.trackIdx,
+          shortCode: shortCodes[t.trackIdx] || String(t.trackIdx + 1),
+          trackLabel: t.label,
+          trackIcon: t.icon,
+          status: t.status,
+          isFinisher,
+          score
+        };
+      }
+    }
+  }
+  return best;
+}
+
+// 10 秒智慧提示演算法（超過 8 張棄牌推薦）：優先避開目前可出牌，推薦三本書皆暫時用不到且同類重複張數最多者
+function recommendDiscardCardV6(state, playerIdx, engine, excludeSet = null) {
+  const player = state?.players?.[playerIdx];
+  if (!player || !Array.isArray(player.hand) || player.hand.length === 0) return null;
+  const opts = { freeExplain: !!player.turnFreeExplain };
+  const catCount = {};
+  for (const cid of player.hand) {
+    const c = engine?.byId(cid);
+    if (c) catCount[c.category] = (catCount[c.category] || 0) + 1;
+  }
+  let best = null;
+  for (const cid of player.hand) {
+    if (excludeSet && excludeSet.has(cid)) continue;
+    const c = engine?.byId(cid);
+    const across = evaluateCardAcrossTracksV6(cid, state, engine, opts);
+    // 分數越高代表越建議棄掉：不可出 (+100) > 說明可出 (+30) > 直接可出 (0)，加上同類重複張數加權
+    const dropScore =
+      (across.bestStatus === 'unplayable' ? 100 : (across.bestStatus === 'explainable' ? 30 : 0)) +
+      ((catCount[c?.category] || 1) - 1) * 18;
+    if (!best || dropScore > best.dropScore) {
+      best = { cardId: cid, bestStatus: across.bestStatus, dropScore };
+    }
+  }
+  return best ? best.cardId : null;
+}
+
 // 從指定分類牌庫抽 1 張唯一實例（牌庫空時自動從對應分類棄牌區洗回，保證絕不產生重複實例）
 function drawCardFromDeckV6(state, cat, rng = Math.random) {
   if (!state.decks[cat]) return null;
@@ -25506,9 +25629,66 @@ function createV6BoardController(ctx) {
   let modalState = null;
   let lightboxOpen = false;
   const pendingTimers = new Set();
+  const V6_IDLE_HINT_MS = 10000; // 學生 10 秒內未選擇時，自動提供柔和智慧提示加速流暢度
+  let idleHintTimer = null;
+  let idleHintToken = 0;
 
   const charCtrl = new CharacterController({ audio: ctx.audio });
   const npcCtrl = new NPCController({ characterController: charCtrl, audio: ctx.audio });
+
+  function clearIdleHint() {
+    idleHintToken += 1;
+    if (idleHintTimer) {
+      clearTimeout(idleHintTimer);
+      idleHintTimer = null;
+    }
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.v6-smart-hint-banner').forEach(el => el.remove());
+      document.querySelectorAll('.v6-hint-highlight').forEach(el => {
+        el.classList.remove('v6-hint-highlight');
+        el.removeAttribute('data-hint-tag');
+      });
+    }
+  }
+
+  function armIdleHint(onTrigger, ms = V6_IDLE_HINT_MS) {
+    clearIdleHint();
+    const myToken = idleHintToken;
+    idleHintTimer = setTimeout(() => {
+      idleHintTimer = null;
+      if (myToken !== idleHintToken) return;
+      // 若學生正打開 4K 卡片燈箱細看卡片，先延後 10 秒不打擾
+      if (lightboxOpen) {
+        armIdleHint(onTrigger, ms);
+        return;
+      }
+      try { onTrigger(); } catch {}
+    }, ms);
+  }
+
+  function showModalSmartHint(message, targets = [], speakText = '') {
+    const bodyEl = document.getElementById('appModalBody');
+    if (!bodyEl) return;
+    bodyEl.querySelectorAll('.v6-smart-hint-banner').forEach(el => el.remove());
+    bodyEl.querySelectorAll('.v6-hint-highlight').forEach(el => {
+      el.classList.remove('v6-hint-highlight');
+      el.removeAttribute('data-hint-tag');
+    });
+    const banner = document.createElement('div');
+    banner.className = 'v6-smart-hint-banner';
+    banner.innerHTML = `<span class="v6-hint-icon">💡</span><span><strong>10 秒小幫手提示：</strong>${message}</span>`;
+    bodyEl.insertBefore(banner, bodyEl.firstChild);
+
+    targets.forEach(({ selector, tag }) => {
+      const el = bodyEl.querySelector(selector);
+      if (el) {
+        el.classList.add('v6-hint-highlight');
+        if (tag) el.setAttribute('data-hint-tag', tag);
+      }
+    });
+    ctx.audio.sfx.gentleHint();
+    if (speakText) ctx.audio.speak(speakText);
+  }
 
   function schedule(fn, ms) {
     const id = setTimeout(() => {
@@ -25520,6 +25700,7 @@ function createV6BoardController(ctx) {
   }
 
   function clearTimers() {
+    clearIdleHint();
     for (const id of pendingTimers) clearTimeout(id);
     pendingTimers.clear();
   }
@@ -25539,6 +25720,7 @@ function createV6BoardController(ctx) {
   }
 
   function openModalShell(title, bodyHTML, opts = {}) {
+    clearIdleHint();
     const modal = document.getElementById('appModal');
     const titleEl = document.getElementById('appModalTitle');
     const bodyEl = document.getElementById('appModalBody');
@@ -25553,6 +25735,7 @@ function createV6BoardController(ctx) {
 
   function closeModal(force = false) {
     if (modalState && modalState.locked && !force) return;
+    clearIdleHint();
     const modal = document.getElementById('appModal');
     if (modal) {
       modal.classList.remove('open', 'is-v6-intro');
@@ -25721,6 +25904,24 @@ function createV6BoardController(ctx) {
           if (typeof onDone === 'function') onDone();
         };
       }
+
+      // 10 秒智慧棄牌提示
+      armIdleHint(() => {
+        if (selected.size >= needDrop) {
+          showModalSmartHint('已經選好要棄掉的卡牌囉！點右下角「確認棄牌」就能繼續冒險！', [
+            { selector: '#v6ConfirmDiscardBtn', tag: '👉 點這裡確認！' }
+          ]);
+          return;
+        }
+        const recCid = recommendDiscardCardV6(ctx.state, playerIdx, ctx.engine, selected);
+        if (!recCid) return;
+        const rc = ctx.engine.byId(recCid);
+        showModalSmartHint(
+          `【${formatCardCode(recCid)} ${rc?.name || ''}】目前三本故事書暫時用不到，可以先選這張放進棄牌區喔！`,
+          [{ selector: `[data-discard-cid="${recCid}"]`, tag: '👉 建議先棄這張' }],
+          `小提示，${rc?.name || '這張卡'}目前故事書暫時用不到，可以先放進棄牌區喔！`
+        );
+      });
     };
 
     drawDiscardModal();
@@ -25837,6 +26038,27 @@ function createV6BoardController(ctx) {
           ensureHandLimit(playerIdx, onDone);
         };
       });
+
+      // 10 秒智慧精選抽牌提示：優先推薦立刻能接上現在故事書的候選牌！
+      armIdleHint(() => {
+        let bestId = topIds[0];
+        let bestScore = -1;
+        let bestAcross = null;
+        for (const cid of topIds) {
+          const ac = evaluateCardAcrossTracksV6(cid, ctx.state, ctx.engine, { freeExplain: !!pl.turnFreeExplain });
+          const sc = ac.bestStatus === 'playable' ? 100 : (ac.bestStatus === 'explainable' ? 50 : 10);
+          if (sc > bestScore) { bestScore = sc; bestId = cid; bestAcross = ac; }
+        }
+        const bc = ctx.engine.byId(bestId);
+        const reasonTxt = bestAcross?.bestStatus === 'playable'
+          ? `這張立刻就能接上「${bestAcross.playableTracks[0].label}」喔！`
+          : (bestAcross?.bestStatus === 'explainable' ? '這張說出理由就能接上故事書喔！' : '這張是不錯的備用故事卡！');
+        showModalSmartHint(
+          `推薦挑選【${formatCardCode(bestId)} ${bc?.name || ''}】— ${reasonTxt}`,
+          [{ selector: `[data-pick-cid="${bestId}"]`, tag: '👉 推薦選這張！' }],
+          `小提示，推薦選${bc?.name || '這張卡'}，${reasonTxt}`
+        );
+      });
       return;
     }
 
@@ -25935,6 +26157,27 @@ function createV6BoardController(ctx) {
           openDrawCardFlow(playerIdx, cat, { count: opts.count || 1 }, onDone);
         }
       };
+    });
+
+    // 10 秒智慧類別抽牌提示：優先推薦推進度最高的故事書所缺的類別！
+    armIdleHint(() => {
+      const ordered = [...(ctx.state.storyTracks || [])]
+        .filter(tr => tr && tr.nextSlotIndex < tr.slots.length)
+        .sort((a, b) => (b.nextSlotIndex || 0) - (a.nextSlotIndex || 0));
+      let recCat = cats[0];
+      let recTrack = null;
+      for (const tr of ordered) {
+        const need = tr.slots[tr.nextSlotIndex]?.need;
+        if (cats.includes(need)) { recCat = need; recTrack = tr; break; }
+      }
+      const msg = recTrack
+        ? `目前【${recTrack.icon} ${recTrack.label}】下一格最需要「${CAT_LABELS[recCat]}」，推薦抽這一類喔！`
+        : `推薦先抽「${CAT_LABELS[recCat]}」補充手牌喔！`;
+      showModalSmartHint(
+        msg,
+        [{ selector: `[data-draw-cat="${recCat}"]`, tag: '👉 推薦抽這類！' }],
+        `小提示，推薦抽${CAT_LABELS[recCat]}喔！`
+      );
     });
   }
 
@@ -26196,6 +26439,45 @@ function createV6BoardController(ctx) {
           if (typeof onDone === 'function') onDone();
         };
       }
+
+      // 10 秒智慧市場換牌提示
+      armIdleHint(() => {
+        if (tab === 'market') {
+          if (pickedHandId && pickedMarketCat) {
+            showModalSmartHint('雙方卡牌都選好囉！點右下角「確認與市場交換」就完成了！', [
+              { selector: '#v6DoMarketSwapBtn', tag: '👉 點這裡換牌！' }
+            ]);
+            return;
+          }
+          let bestMktCat = null;
+          let bestMktScore = 0;
+          for (const cat of V6_CORE_CATS) {
+            const cid = ctx.state.market[cat];
+            if (!cid) continue;
+            const ac = evaluateCardAcrossTracksV6(cid, ctx.state, ctx.engine, { freeExplain: !!pl.turnFreeExplain });
+            const sc = ac.bestStatus === 'playable' ? 100 : (ac.bestStatus === 'explainable' ? 50 : 0);
+            if (sc > bestMktScore) { bestMktScore = sc; bestMktCat = cat; }
+          }
+          const recDropId = recommendDiscardCardV6(ctx.state, playerIdx, ctx.engine);
+          if (bestMktCat && recDropId) {
+            const mc = ctx.engine.byId(ctx.state.market[bestMktCat]);
+            const hc = ctx.engine.byId(recDropId);
+            showModalSmartHint(
+              `試試用暫時用不到的【${hc?.name || ''}】換走市場的【${mc?.name || ''}】，下次進故事接龍就能直接派上用場喔！`,
+              [
+                { selector: `[data-mkt-cat="${bestMktCat}"]`, tag: '👉 換這張！' },
+                { selector: `[data-my-cid="${recDropId}"]`, tag: '👉 拿出這張' }
+              ],
+              `小提示，可以用${hc?.name || ''}換走市場的${mc?.name || ''}喔！`
+            );
+          } else {
+            showModalSmartHint(
+              '市場目前沒有急需的牌，也可以直接點左下角「這次先不交換」快速繼續冒險喔！',
+              [{ selector: '#v6TradeSkipBtn', tag: '👉 可直接跳過' }]
+            );
+          }
+        }
+      });
     };
 
     drawTradeModal();
@@ -26310,6 +26592,41 @@ function createV6BoardController(ctx) {
         renderBoardView();
         if (typeof onDone === 'function') onDone();
       };
+
+      // 10 秒智慧強制換牌提示
+      armIdleHint(() => {
+        if (pickedMyCardId && pickedTargetCardId) {
+          showModalSmartHint('兩張牌都選好囉！點右下角「確認強制交換」就完成了！', [
+            { selector: '#v6FsConfirmBtn', tag: '👉 點這裡換牌！' }
+          ]);
+          return;
+        }
+        let bestOtherCid = null;
+        let bestScore = 0;
+        for (const cid of (targetPl?.hand || [])) {
+          const ac = evaluateCardAcrossTracksV6(cid, ctx.state, ctx.engine, { freeExplain: !!pl.turnFreeExplain });
+          const sc = ac.bestStatus === 'playable' ? 100 : (ac.bestStatus === 'explainable' ? 50 : 0);
+          if (sc > bestScore) { bestScore = sc; bestOtherCid = cid; }
+        }
+        const recDropId = recommendDiscardCardV6(ctx.state, playerIdx, ctx.engine);
+        if (bestOtherCid && recDropId) {
+          const oc = ctx.engine.byId(bestOtherCid);
+          const mc = ctx.engine.byId(recDropId);
+          showModalSmartHint(
+            `「${targetPl.name}」手上的【${oc?.name || ''}】馬上能接上故事書！建議用【${mc?.name || ''}】強制換過來！`,
+            [
+              { selector: `[data-fs-my="${recDropId}"]`, tag: '👉 交出這張' },
+              { selector: `[data-fs-other="${bestOtherCid}"]`, tag: '👉 換這張！' }
+            ],
+            `小提示，對方的${oc?.name || ''}馬上能接故事書，可以換過來喔！`
+          );
+        } else {
+          showModalSmartHint(
+            '這位同學手上沒有你急需的牌，可以點上面切換看別隊，或直接點「這次不交換」繼續冒險喔！',
+            [{ selector: '#v6FsSkipBtn', tag: '👉 可選不交換' }]
+          );
+        }
+      });
     };
 
     drawForceModal();
@@ -26675,6 +26992,37 @@ function createV6BoardController(ctx) {
           renderBoardView();
           if (typeof onDone === 'function') onDone();
         };
+      }
+
+      // 10 秒智慧出牌提示：若學生 10 秒內猶豫未決定，柔和發光推薦最佳出牌（收尾優先 > 最高進度綠燈 > 黃燈）！
+      if (!pendingExplain) {
+        armIdleHint(() => {
+          const rec = remPlays > 0 ? recommendBestPlayV6(ctx.state, playerIdx, ctx.engine) : null;
+          if (!rec) {
+            showModalSmartHint(
+              '這次已經出完所有能接的牌囉！點擊右下角「完成出牌」就能換下一隊出發！',
+              [{ selector: '#v6FinishPlayVisitBtn', tag: '👉 點這裡完成！' }],
+              '這次已經出完牌囉，點完成出牌換下一隊吧！'
+            );
+            return;
+          }
+          const rc = ctx.engine.byId(rec.cardId);
+          const finishTxt = rec.isFinisher ? '🌟 這張能直接完成整本故事書、多拿收尾獎勵！' : '';
+          const modeTxt = rec.status === 'explainable' ? '（點黃色按鈕並說出理由就能出牌）' : '';
+          showModalSmartHint(
+            `試試把【${formatCardCode(rec.cardId)} ${rc?.name || ''}】接進「${rec.trackIcon} ${rec.trackLabel}」吧！${finishTxt}${modeTxt}`,
+            [
+              { selector: `[data-play-cid="${rec.cardId}"][data-play-track="${rec.trackIdx}"]`, tag: '' }
+            ],
+            `小提示，試試把${rc?.name || ''}接進${rec.trackLabel}吧！${rec.isFinisher ? '這張可以直接完成整本故事書喔！' : ''}`
+          );
+          const recBtn = document.querySelector(`#appModalBody [data-play-cid="${rec.cardId}"][data-play-track="${rec.trackIdx}"]`);
+          const recCard = recBtn && recBtn.closest ? recBtn.closest('.v6-select-card') : null;
+          if (recCard) {
+            recCard.classList.add('v6-hint-highlight');
+            recCard.setAttribute('data-hint-tag', rec.isFinisher ? '🌟 推薦收尾！' : '👉 推薦先出這張！');
+          }
+        });
       }
     };
 
@@ -27162,6 +27510,7 @@ function createV6BoardController(ctx) {
   // 公平六面骰擲骰與逐格移動
   function rollDice(forcedValue = null) {
     if (isRolling || npcCtrl.busy || ctx.state.gameEnded) return;
+    clearIdleHint();
     ctx.audio.unlock();
     const cp = getCurrentPlayer();
     const cpIdx = ctx.state.currentPlayerIndex;
@@ -28012,6 +28361,20 @@ function createV6BoardController(ctx) {
       });
       dockEl.querySelectorAll('[data-use-skill-slot]').forEach(btn => {
         btn.onclick = () => useSkillCard(cpIdx, Number(btn.dataset.useSkillSlot));
+      });
+    }
+
+    // 主棋盤等待擲骰 10 秒貼心提醒（僅於無彈窗、非移動中且遊戲進行中啟動，絕不打擾選角或閱讀說明）
+    if (ctx.state.introCompleted && ctx.state.charactersChosen && !ctx.state.gameEnded && !isRolling && !modalState) {
+      armIdleHint(() => {
+        if (modalState || isRolling || ctx.state.gameEnded) return;
+        const rollBtn = document.getElementById('rollDiceBtn');
+        if (rollBtn && !rollBtn.disabled) {
+          rollBtn.classList.add('v6-hint-highlight');
+          rollBtn.setAttribute('data-hint-tag', '👉 點這裡擲骰！');
+          ctx.showToast(`💡 輪到「${cp.name}」囉！點「擲骰子前進」繼續冒險吧！`);
+          ctx.audio.sfx.gentleHint();
+        }
       });
     }
   }
