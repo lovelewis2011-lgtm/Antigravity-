@@ -10388,9 +10388,216 @@ body[data-version="6.0"] .v6-skill-trigger-btn.is-mentor {
   background: linear-gradient(180deg, #FFF6D6 0%, #FFD97D 100%);
   color: #6B3208;
 }
+body[data-version="6.0"] .v6-skill-trigger-btn.is-skillcard {
+  border-color: #218266;
+  background: linear-gradient(180deg, #E8FAF3 0%, #BCEFD9 100%);
+  color: #114D3B;
+}
 body[data-version="6.0"] .v6-skill-trigger-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* 棋盤中央＆故事接龍站「可用技能卡一鍵發動列」（免捲動、隨時一眼看到使用時機！） */
+body[data-version="6.0"] .v6-center-skill-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 2px solid #7D4CC4;
+  background: linear-gradient(90deg, #F6EEFF 0%, #FFF7E4 100%);
+  flex-shrink: 0;
+}
+body[data-version="6.0"] .v6-center-skill-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #4E2285;
+}
+body[data-version="6.0"] .v6-center-skill-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid #6E3FA8;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EBDCFF 100%);
+  color: #431875;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(110, 63, 168, 0.28);
+  transition: transform 0.1s ease;
+}
+body[data-version="6.0"] .v6-center-skill-pill:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+  background: #FFF0CC;
+}
+body[data-version="6.0"] .v6-bench-skill-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  border: 2.5px solid #7D4CC4;
+  background: linear-gradient(90deg, #F7EFFF 0%, #FFF9E6 100%);
+}
+body[data-version="6.0"] .v6-bench-skill-label {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #4B1F80;
+}
+body[data-version="6.0"] .v6-bench-skill-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-version="6.0"] .v6-bench-skill-btn {
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 2px solid #6E3FA8;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(74, 43, 24, 0.18);
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+body[data-version="6.0"] .v6-bench-skill-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(0.98);
+}
+
+/* 1/4 畫面大卡快顯展示（抽牌免語音，放大約 1/4 畫面展示 2.5 秒自動收進手牌） */
+.v6-draw-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 9650;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(48, 28, 14, 0.62);
+  padding: 18px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.v6-draw-spotlight.open {
+  display: flex;
+  animation: v6CardPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v6-spotlight-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 92vw;
+  pointer-events: none;
+}
+.v6-spotlight-sub {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: #FFF8E6;
+  border: 2.5px solid #7B4A2A;
+  color: #4A240C;
+  font-size: clamp(14px, 1.15vw, 24px);
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(42, 22, 8, 0.28);
+}
+.v6-spotlight-cards-wrap {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.v6-spotlight-card {
+  /* 單張卡寬約 46vw、高約 48vh => 精準約佔畫面四分之一面積！ */
+  width: clamp(320px, 46vw, 720px);
+  min-height: clamp(280px, 48vh, 560px);
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF3D8 100%);
+  border: 5px solid #7B4A2A;
+  border-radius: 26px;
+  padding: clamp(14px, 1.3vw, 28px);
+  box-shadow: 0 22px 54px rgba(34, 18, 6, 0.5), 0 0 0 6px rgba(255, 214, 98, 0.45), inset 0 0 0 3px #F6E2BC;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.v6-spotlight-card.is-multi {
+  width: clamp(270px, 36vw, 560px);
+  min-height: clamp(260px, 44vh, 500px);
+}
+.v6-spotlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v6-spotlight-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFE47A 0%, #F5A332 100%);
+  border: 2px solid #7B4A2A;
+  color: #4A240C;
+  font-size: clamp(13px, 1.05vw, 22px);
+  font-weight: 900;
+}
+.v6-spotlight-art {
+  flex: 1;
+  min-height: clamp(160px, 28vh, 360px);
+  background: #FFFFFF;
+  border: 3px solid #D19B58;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.v6-spotlight-art img {
+  width: 100%;
+  height: 100%;
+  max-height: clamp(180px, 31vh, 400px);
+  object-fit: contain;
+  border-radius: 12px;
+}
+.v6-spotlight-name {
+  font-size: clamp(20px, 1.7vw, 38px);
+  font-weight: 900;
+  color: #4A240C;
+  text-align: center;
+  line-height: 1.25;
+}
+.v6-spotlight-desc {
+  font-size: clamp(14px, 1.15vw, 24px);
+  font-weight: 800;
+  color: #5D3E26;
+  text-align: center;
+  line-height: 1.45;
+}
+.v6-spotlight-progress {
+  width: min(440px, 76vw);
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.45);
+  border: 2px solid #FFF7E0;
+  overflow: hidden;
+}
+.v6-spotlight-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #FFE169 0%, #F59D42 100%);
+  transform-origin: left center;
+  animation: v6SpotlightCountdown linear forwards;
+}
+.v6-spotlight-hint {
+  font-size: clamp(12.5px, 0.95vw, 20px);
+  font-weight: 900;
+  color: #FFFDF7;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+@keyframes v6SpotlightCountdown {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
 }
 
 /* 公開交換市場預覽條 */
@@ -25807,6 +26014,78 @@ function createV6BoardController(ctx) {
     if (lb) lb.classList.remove('open');
   }
 
+  // 1/4 畫面大卡快顯展示（抽牌免語音，直接放大至畫面約四分之一展示 2.5 秒後自動收進手牌，點擊可立即略過！）
+  let spotlightTimer = null;
+  function showDrawnCardsSpotlight(cards, opts = {}, onFinish) {
+    const list = (Array.isArray(cards) ? cards : [cards]).filter(Boolean);
+    if (list.length === 0) {
+      if (typeof onFinish === 'function') onFinish();
+      return;
+    }
+    if (spotlightTimer) {
+      clearTimeout(spotlightTimer);
+      spotlightTimer = null;
+    }
+    let overlay = document.getElementById('v6DrawSpotlight');
+    if (!overlay && typeof document !== 'undefined' && document.body) {
+      overlay = document.createElement('div');
+      overlay.id = 'v6DrawSpotlight';
+      overlay.className = 'v6-draw-spotlight';
+      document.body.appendChild(overlay);
+    }
+    if (!overlay) {
+      if (typeof onFinish === 'function') onFinish();
+      return;
+    }
+
+    const durationMs = Number(opts.durationMs || 2500);
+    const badgeLabel = opts.badge || '✨ 抽到新卡牌！';
+    const subLabel = opts.subLabel || '';
+    let finished = false;
+    const finishNow = () => {
+      if (finished) return;
+      finished = true;
+      if (spotlightTimer) {
+        clearTimeout(spotlightTimer);
+        spotlightTimer = null;
+      }
+      overlay.classList.remove('open');
+      overlay.innerHTML = '';
+      if (typeof onFinish === 'function') onFinish();
+    };
+
+    const cardsHTML = list.map(c => {
+      const src = getCardImageSrc(c, ctx);
+      return `
+        <div class="v6-spotlight-card ${list.length > 1 ? 'is-multi' : ''}">
+          <div class="v6-spotlight-head">
+            <span class="v6-cat-tag cat-${c.category}">${formatCardCode(c.id)}・${CAT_LABELS[c.category] || c.category}</span>
+            <span class="v6-spotlight-badge">${badgeLabel}</span>
+          </div>
+          <div class="v6-spotlight-art">
+            ${src ? `<img src="${src}" alt="${c.name}" draggable="false"/>` : renderCardArtSVG(c, 'color')}
+          </div>
+          <div class="v6-spotlight-name">${c.name}</div>
+          ${c.shortText ? `<div class="v6-spotlight-desc">${c.shortText}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    overlay.innerHTML = `
+      <div class="v6-spotlight-stage" role="dialog" aria-label="抽牌展示">
+        ${subLabel ? `<div class="v6-spotlight-sub">${subLabel}</div>` : ''}
+        <div class="v6-spotlight-cards-wrap">${cardsHTML}</div>
+        <div class="v6-spotlight-progress">
+          <div class="v6-spotlight-bar" style="animation-duration:${durationMs}ms;"></div>
+        </div>
+        <div class="v6-spotlight-hint">✨ 2.5 秒後自動收進手牌（點畫面任一處可立即繼續）</div>
+      </div>
+    `;
+    overlay.classList.add('open');
+    overlay.onclick = () => finishNow();
+    spotlightTimer = setTimeout(finishNow, durationMs);
+  }
+
   function bindLightboxShellOnce() {
     const topClose = document.getElementById('v6LbTopCloseBtn');
     if (topClose && !topClose.dataset.bound) {
@@ -26030,12 +26309,11 @@ function createV6BoardController(ctx) {
           const card = ctx.engine.byId(pickedId);
           addLog(`🃏 精選抽牌：獲得【${CAT_LABELS[cat]}・${card?.name || pickedId}】加入手牌！`);
           ctx.audio.sfx.matchSuccess();
-          ctx.audio.speak(`抽到${card?.name || ''}，已加入你的手牌！`);
           ctx.save();
           closeModal(true);
           renderBoardView();
           if (typeof opts.onSuccess === 'function') opts.onSuccess(pickedId);
-          ensureHandLimit(playerIdx, onDone);
+          showDrawnCardsSpotlight([card], { badge: '🔎 精選入手！' }, () => ensureHandLimit(playerIdx, onDone));
         };
       });
 
@@ -26062,7 +26340,7 @@ function createV6BoardController(ctx) {
       return;
     }
 
-    // 一般抽 1 張（或指定抽 count 張）
+    // 一般抽 1 張（或指定抽 count 張）：不播放語音，直接放大至畫面約 1/4 大小快顯展示 2.5 秒後自動收進手牌！
     const drawCount = opts.count || 1;
     const drawn = [];
     for (let i = 0; i < drawCount; i++) {
@@ -26079,40 +26357,15 @@ function createV6BoardController(ctx) {
     }
     addLog(`🃏 抽到【${drawn.map(c => c.name).join('、')}】加入手牌！`);
     ctx.audio.sfx.cardFlip();
-    ctx.audio.speak(`抽到${drawn.map(c => c.name).join('和')}，收入手牌！`);
     ctx.save();
     renderBoardView();
 
-    openModalShell(`🃏 獲得【${CAT_LABELS[cat]}】卡牌！`, `
-      <div style="text-align:center;">
-        <div style="font-size:14.5px;font-weight:800;color:#543B2C;margin-bottom:8px;">
-          「<strong>${pl.name}</strong>」抽到以下卡牌，已加入手牌（目前 ${pl.hand.length} / ${V6_HAND_LIMIT} 張）：
-        </div>
-        <div class="v6-modal-cards-grid" style="${drawn.length <= 2 ? 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px;' : 'justify-content:center;'}">
-          ${drawn.map(c => `
-            <div class="v6-select-card state-playable" style="cursor:default;${drawn.length <= 2 ? 'width:min(240px, 86%);' : ''}">
-              <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${c.id}" data-v6-zoom-list="${drawn.map(x => x.id).join(',')}" title="放大檢視卡片">🔍 放大</button>
-              <div class="v6-hand-card-top">
-                <span class="v6-cat-tag cat-${c.category}">${formatCardCode(c.id)}・${CAT_LABELS[c.category]}</span>
-              </div>
-              ${renderCardThumbHTML(c, ctx, '')}
-              <div class="v6-hand-title card-text-speakable" data-card-id="${c.id}">🔊 ${c.name}</div>
-              <div style="font-size:11.5px;color:#6B4D35;font-weight:700;">${c.shortText || ''}</div>
-            </div>
-          `).join('')}
-        </div>
-        <div style="margin-top:12px;">
-          <button type="button" class="btn-primary" id="v6DrawAckBtn">✨ 收進手牌！</button>
-        </div>
-      </div>
-    `, { locked: true });
-    const ack = document.getElementById('v6DrawAckBtn');
-    if (ack) {
-      ack.onclick = () => {
-        closeModal(true);
-        ensureHandLimit(playerIdx, onDone);
-      };
-    }
+    showDrawnCardsSpotlight(drawn, {
+      badge: `🃏 獲得 ${CAT_LABELS[cat] || cat}`,
+      subLabel: `「${pl.name}」目前手牌 ${pl.hand.length} / ${V6_HAND_LIMIT} 張`
+    }, () => {
+      ensureHandLimit(playerIdx, onDone);
+    });
   }
 
   // 自選類別抽牌（微笑校門 / 技能卡 / 師長能力共用）
@@ -26190,20 +26443,35 @@ function createV6BoardController(ctx) {
 
     if (pl.skills.length < V6_SKILL_LIMIT) {
       pl.skills.push(sk.id);
+      const addedSlotIdx = pl.skills.length - 1;
+      const canUseRightNow = ['SK_DRAW2', 'SK_PEEK3', 'SK_MARKET_SWAP', 'SK_REFRESH_MARKET'].includes(sk.id);
       addLog(`✨ 獲得技能卡【${sk.icon} ${sk.name}】！`);
       ctx.audio.sfx.goldenSurprise();
-      ctx.audio.speak(`恭喜獲得技能卡，${sk.name}！${sk.shortDesc}`);
       ctx.save();
       renderBoardView();
       openModalShell(`✨ 獲得新技能卡：${sk.icon} ${sk.name}`, `
         <div style="text-align:center;background:${sk.bg};border:2.5px solid ${sk.color};border-radius:16px;padding:16px;">
-          <div style="font-size:44px;">${sk.icon}</div>
-          <div style="font-size:20px;font-weight:900;color:${sk.color};margin:4px 0;">${sk.name}</div>
-          <div style="font-size:14.5px;font-weight:800;color:#4A2B18;">${sk.shortDesc}</div>
-          <div style="font-size:12px;color:#7A5C43;margin-top:6px;">技能卡獨立存放於右下角技能槽（上限 ${V6_SKILL_LIMIT} 張），使用成功後才扣除！</div>
-          <button type="button" class="btn-primary" id="v6SkillGotBtn" style="margin-top:12px;">✨ 收進技能槽！</button>
+          <div style="font-size:48px;">${sk.icon}</div>
+          <div style="font-size:21px;font-weight:900;color:${sk.color};margin:4px 0;">${sk.name}</div>
+          <div style="font-size:15px;font-weight:800;color:#4A2B18;">${sk.shortDesc}</div>
+          <div style="font-size:12.5px;color:#5D3E26;font-weight:800;margin-top:8px;background:rgba(255,255,255,0.75);padding:6px 10px;border-radius:10px;">
+            💡 隨時可在「擲骰前（中央/右側/底部技能列）」或「📖 故事接龍站出牌時」一鍵發動！
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            ${canUseRightNow ? `<button type="button" class="btn-primary" id="v6SkillUseNowBtn">⚡ 馬上發動這張技能！</button>` : ''}
+            <button type="button" class="${canUseRightNow ? 'btn-secondary' : 'btn-primary'}" id="v6SkillGotBtn">
+              ${canUseRightNow ? '📥 先收起來留著用' : '✨ 收下技能（進故事接龍站可發動）！'}
+            </button>
+          </div>
         </div>
       `, { locked: true });
+      const useNow = document.getElementById('v6SkillUseNowBtn');
+      if (useNow) {
+        useNow.onclick = () => {
+          closeModal(true);
+          useSkillCard(playerIdx, addedSlotIdx, { onAfterUse: onDone, onCancel: onDone });
+        };
+      }
       const b = document.getElementById('v6SkillGotBtn');
       if (b) b.onclick = () => { closeModal(true); if (typeof onDone === 'function') onDone(); };
       return;
@@ -26697,14 +26965,14 @@ function createV6BoardController(ctx) {
     let pendingExplain = null; // { cardId, trackIdx }
 
     const hasAnyInitially = hasAnyPlayableCardAcrossTracksV6(ctx.state, pl, ctx.engine);
-    if (!hasAnyInitially) {
+    const hasUsefulSkillInStation = Array.isArray(pl.skills) && pl.skills.length > 0;
+    if (!hasAnyInitially && !hasUsefulSkillInStation) {
       pl.consecutiveBlockedStoryVisits = Number(pl.consecutiveBlockedStoryVisits || 0) + 1;
       const triggerFreeMarket = pl.consecutiveBlockedStoryVisits >= 2;
       if (triggerFreeMarket) {
         pl.consecutiveBlockedStoryVisits = 0;
         addLog('🎁 連續兩次抵達故事線格皆無相容卡牌，觸發 1 次免費公開市場交換協助（不直接得分）！');
         ctx.audio.sfx.gentleHint();
-        ctx.audio.speak('連續兩次沒有相容卡牌沒關係！送你一次免費公開市場交換，換到需要的牌吧！');
         ctx.save();
         openMarketAndTradeModal(playerIdx, {
           title: '🎁 免費公開市場交換協助',
@@ -26718,41 +26986,30 @@ function createV6BoardController(ctx) {
       if (supplyCard) {
         addLog(`🎁 抵達故事接龍站暫無相容牌，獲得免費急需靈感補給【${formatCardCode(supplyCard.id)} ${supplyCard.name}】（對應 ${supply.trackLabel} 所需的 ${CAT_LABELS[supply.category] || supply.category}）！`);
         ctx.audio.sfx.cardFlip();
-        ctx.audio.speak(`目前還沒有相容卡牌沒關係！免費補給你一張故事書最急需的${supplyCard.name}，下次就能接龍囉！`);
-      } else {
-        addLog('📖 抵達故事接龍站，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
-        ctx.audio.sfx.gentleHint();
+        ctx.save();
+        renderBoardView();
+        showDrawnCardsSpotlight([supplyCard], {
+          badge: '🎁 故事站急需補給',
+          subLabel: `暫無相容卡（不扣分）！免費補抽【${supply.trackIcon} ${supply.trackLabel}】最缺的 ${CAT_LABELS[supply.category] || supply.category}`
+        }, () => {
+          ensureHandLimit(playerIdx, onDone);
+        });
+        return;
       }
+      addLog('📖 抵達故事接龍站，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
+      ctx.audio.sfx.gentleHint();
       ctx.save();
       renderBoardView();
-      openModalShell(supplyCard ? '🎁 故事接龍站・免費急需卡補給！' : '📖 故事接龍站（目前暫無相容卡牌）', `
+      openModalShell('📖 故事接龍站（目前暫無相容卡牌）', `
         <div style="text-align:center;padding:8px;">
-          ${supplyCard ? `
-            <div style="font-size:15.5px;font-weight:900;color:#4A2B18;margin-bottom:8px;">
-              目前手牌暫無相容卡（<strong>不會扣分</strong>），馬上免費補抽 1 張【${supply.trackIcon} ${supply.trackLabel}】最缺的 <strong>${CAT_LABELS[supply.category] || supply.category}</strong>！
-            </div>
-            <div style="display:flex;justify-content:center;margin:10px 0;">
-              <div class="v6-select-card state-playable" style="cursor:default;width:min(250px, 88%);">
-                <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${supplyCard.id}" data-v6-zoom-list="${supplyCard.id}" title="放大檢視卡片">🔍 放大</button>
-                <div class="v6-hand-card-top">
-                  <span class="v6-cat-tag cat-${supplyCard.category}">${formatCardCode(supplyCard.id)}・${CAT_LABELS[supplyCard.category] || supplyCard.category}</span>
-                  <span class="v6-state-chip state-playable">🎁 急需補給</span>
-                </div>
-                ${renderCardThumbHTML(supplyCard, ctx, '')}
-                <div class="v6-hand-title card-text-speakable" data-card-id="${supplyCard.id}">🔊 ${supplyCard.name}</div>
-                <div style="font-size:11.5px;color:#6B4D35;font-weight:700;">${supplyCard.shortText || ''}</div>
-              </div>
-            </div>
-          ` : `
-            <div style="font-size:40px;">🌱</div>
-            <div style="font-size:16.5px;font-weight:900;color:#4A2B18;margin:6px 0;">
-              目前手牌中還沒有可以接上 3 本班級故事書的卡牌喔！（<strong>不會扣分</strong>）
-            </div>
-          `}
+          <div style="font-size:40px;">🌱</div>
+          <div style="font-size:16.5px;font-weight:900;color:#4A2B18;margin:6px 0;">
+            目前手牌中還沒有可以接上 3 本班級故事書的卡牌喔！（<strong>不會扣分</strong>）
+          </div>
           <div style="font-size:13px;font-weight:800;color:#6B4D35;background:#FFF4DC;padding:8px 12px;border-radius:12px;border:2px solid #D9A55B;">
             💡 小提醒：如果下一次抵達故事接龍站依然無法出牌，還會免費贈送 1 次「🏪 公開市場交換協助」！
           </div>
-          <button type="button" class="btn-primary" id="v6BlockedOkBtn" style="margin-top:12px;">${supplyCard ? '✨ 收下急需卡，繼續冒險！' : '✨ 沒關係，繼續冒險！'}</button>
+          <button type="button" class="btn-primary" id="v6BlockedOkBtn" style="margin-top:12px;">✨ 沒關係，繼續冒險！</button>
         </div>
       `, { locked: true });
       const b = document.getElementById('v6BlockedOkBtn');
@@ -26766,8 +27023,26 @@ function createV6BoardController(ctx) {
     }
 
     const drawPlayBench = () => {
-      const remPlays = Math.max(0, maxPlays - playedThisVisit);
+      const liveMaxPlays = Math.max(maxPlays, getMaxPlaysForVisitV6(ctx.state, pl));
+      const remPlays = Math.max(0, liveMaxPlays - playedThisVisit);
       const shortCodes = ['A', 'B', 'C'];
+
+      // 在故事接龍站內直接提供「本隊技能卡快速發動列」，當場就能開「靈感連發」「同理之鏡」「快捷交換券」等技能翻盤！
+      const benchSkillsHTML = (pl.skills && pl.skills.length > 0) ? `
+        <div class="v6-bench-skill-bar">
+          <span class="v6-bench-skill-label">⚡ 手上有技能卡！點一下當場發動：</span>
+          <div class="v6-bench-skill-btns">
+            ${pl.skills.map((sid, sIdx) => {
+              const sk = getV6SkillCardById(sid);
+              return `
+                <button type="button" class="v6-bench-skill-btn" data-bench-use-skill="${sIdx}" style="border-color:${sk.color};background:${sk.bg};color:${sk.color};" title="${sk.shortDesc}">
+                  ${sk.icon} <strong>${sk.name}</strong>（${sk.shortDesc}）
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
 
       // 同時展開全部 3 本班級故事書（A / B / C），不再藏在分頁裡！
       const allTracksHTML = ctx.state.storyTracks.map((tr, ti) => {
@@ -26876,11 +27151,12 @@ function createV6BoardController(ctx) {
         `;
       }).join('');
 
-      openModalShell(`📖 故事接龍站・三線同時展開（已出 ${playedThisVisit} / ${maxPlays} 張・出牌 +1 分・收尾再 +1 / 共創隊各 +1）`, `
+      openModalShell(`📖 故事接龍站・三線同時展開（已出 ${playedThisVisit} / ${liveMaxPlays} 張・出牌 +1 分・收尾再 +1 / 共創隊各 +1）`, `
+        ${benchSkillsHTML}
         <div class="v6-bench-tracks-stack">${allTracksHTML}</div>
         ${explainBoxHTML}
         <div style="font-size:12.5px;font-weight:900;color:#5A3820;margin-top:6px;">
-          🖐️ 3 本班級故事書同時展開！直接點選卡片下方的 <strong>🟢 接 A / B / C</strong>（或 <strong>🟡 說明接</strong>），每次最多出 ${maxPlays} 張，完成整本故事收尾再 +1 分、同書共創隊各 +1 分（目前：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
+          🖐️ 3 本班級故事書同時展開！直接點選卡片下方的 <strong>🟢 接 A / B / C</strong>（或 <strong>🟡 說明接</strong>），每次最多出 ${liveMaxPlays} 張，完成整本故事收尾再 +1 分、同書共創隊各 +1 分（目前：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
         </div>
         <div class="v6-modal-cards-grid">${handHTML}</div>
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
@@ -26889,6 +27165,16 @@ function createV6BoardController(ctx) {
           </button>
         </div>
       `, { locked: true });
+
+      document.querySelectorAll('[data-bench-use-skill]').forEach(btn => {
+        btn.onclick = () => {
+          const sIdx = Number(btn.dataset.benchUseSkill);
+          useSkillCard(playerIdx, sIdx, {
+            onAfterUse: () => drawPlayBench(),
+            onCancel: () => drawPlayBench()
+          });
+        };
+      });
 
       const handlePlaySuccess = (res, usedTrackIdx) => {
         playedThisVisit += 1;
@@ -26988,6 +27274,25 @@ function createV6BoardController(ctx) {
       const finBtn = document.getElementById('v6FinishPlayVisitBtn');
       if (finBtn) {
         finBtn.onclick = () => {
+          // 若完全沒出牌離開工作台，且原本手牌無相容牌，一樣貼心給予免費急需卡補給！
+          if (playedThisVisit === 0 && !hasAnyPlayableCardAcrossTracksV6(ctx.state, pl, ctx.engine)) {
+            const supply = drawNeededCardForBlockedStoryV6(ctx.state, playerIdx, ctx.engine);
+            const supplyCard = supply.ok ? ctx.engine.byId(supply.cardId) : null;
+            closeModal(true);
+            renderBoardView();
+            if (supplyCard) {
+              addLog(`🎁 故事接龍站免費急需補給【${formatCardCode(supplyCard.id)} ${supplyCard.name}】！`);
+              ctx.audio.sfx.cardFlip();
+              ctx.save();
+              showDrawnCardsSpotlight([supplyCard], {
+                badge: '🎁 故事站急需補給',
+                subLabel: `免費補抽【${supply.trackIcon} ${supply.trackLabel}】最缺的 ${CAT_LABELS[supply.category] || supply.category}`
+              }, () => ensureHandLimit(playerIdx, onDone));
+              return;
+            }
+            if (typeof onDone === 'function') onDone();
+            return;
+          }
           closeModal(true);
           renderBoardView();
           if (typeof onDone === 'function') onDone();
@@ -27278,13 +27583,15 @@ function createV6BoardController(ctx) {
     draw();
   }
 
-  // 發動獨立技能卡（成功發動後才扣除該張技能卡！）
-  function useSkillCard(playerIdx, skillSlotIdx) {
+  // 發動獨立技能卡（成功發動後才扣除該張技能卡！支援收到當下、擲骰前與故事接龍站內隨時發動！）
+  function useSkillCard(playerIdx, skillSlotIdx, cbOpts = {}) {
     if (isRolling || playerIdx !== ctx.state.currentPlayerIndex) return;
     const pl = ctx.state.players[playerIdx];
     const sid = pl.skills[skillSlotIdx];
     if (!sid) return;
     const sk = getV6SkillCardById(sid);
+    const doneAfter = () => { if (typeof cbOpts.onAfterUse === 'function') cbOpts.onAfterUse(); };
+    const cancelAfter = () => { if (typeof cbOpts.onCancel === 'function') cbOpts.onCancel(); };
 
     const consume = () => {
       const idx = pl.skills.indexOf(sid);
@@ -27300,8 +27607,9 @@ function createV6BoardController(ctx) {
         title: '🃏 雙倍靈感：選擇要連抽 2 張的類別',
         count: 2,
         allowCancel: true,
-        onBeforeDraw: () => consume()
-      });
+        onBeforeDraw: () => consume(),
+        onCancel: cancelAfter
+      }, doneAfter);
     } else if (sid === 'SK_PEEK3') {
       openChooseCategoryDrawModal(playerIdx, {
         title: '🔎 圖書館精選：選擇要看 3 選 1 的牌庫',
@@ -27309,19 +27617,22 @@ function createV6BoardController(ctx) {
         peekCount: 3,
         peekTitle: '🔎 圖書館精選（看 3 選 1）',
         allowCancel: true,
-        onSuccess: () => consume()
-      });
+        onSuccess: () => consume(),
+        onCancel: cancelAfter
+      }, doneAfter);
     } else if (sid === 'SK_MARKET_SWAP') {
       openMarketAndTradeModal(playerIdx, {
         title: '🏪 快捷交換券：免費與公開市場換牌',
         marketOnly: true,
         allowCancel: true,
-        onSuccess: () => consume()
-      });
+        onSuccess: () => consume(),
+        onCancel: cancelAfter
+      }, doneAfter);
     } else if (sid === 'SK_EXTRA_PLAY') {
       pl.turnExtraPlayLimit = Number(pl.turnExtraPlayLimit || 0) + 1;
       consume();
-      ctx.showToast('⚡ 靈感連發已啟動！本回合抵達故事線出牌上限 +1！');
+      ctx.showToast('⚡ 靈感連發已啟動！本回合故事接龍出牌上限 +1！');
+      doneAfter();
     } else if (sid === 'SK_ICEBERG_BRIDGE') {
       openChooseCategoryDrawModal(playerIdx, {
         title: '🪞 同理之鏡：自選抽 1 張核心牌（本回黃燈創意卡免說明直接出）',
@@ -27330,12 +27641,13 @@ function createV6BoardController(ctx) {
         onBeforeDraw: () => {
           pl.turnFreeExplain = true;
           consume();
-        }
-      });
+        },
+        onCancel: cancelAfter
+      }, doneAfter);
     } else if (sid === 'SK_REFRESH_MARKET') {
       refreshMarketV6(ctx.state);
       consume();
-      openChooseCategoryDrawModal(playerIdx, { title: '🍁 市場已全面翻新！免費再自選抽 1 張核心牌' });
+      openChooseCategoryDrawModal(playerIdx, { title: '🍁 市場已全面翻新！免費再自選抽 1 張核心牌' }, doneAfter);
     }
   }
 
@@ -28114,6 +28426,14 @@ function createV6BoardController(ctx) {
           </div>
           <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>${(cp.rollsSinceStory || 0) >= 1 ? '🎯 必進故事接龍！' : '🎲 擲骰子前進！'}</button>
         </div>
+        ${cp.skills && cp.skills.length > 0 ? `
+          <div class="v6-center-skill-strip">
+            <span class="v6-center-skill-title">✨ 可用技能卡（擲骰前隨時點用）：</span>
+            ${cp.skills.map((sid, sIdx) => {
+              const sk = getV6SkillCardById(sid);
+              return `<button type="button" class="v6-center-skill-pill" data-center-use-skill="${sIdx}" ${isRolling ? 'disabled' : ''} title="${sk.shortDesc}">${sk.icon} <strong>${sk.name}</strong> · 發動</button>`;
+            }).join('')}
+          </div>` : ''}
 
         <div class="v6-tracks-board">
           <div class="v6-tracks-header">
@@ -28176,6 +28496,9 @@ function createV6BoardController(ctx) {
     grid.querySelectorAll('[data-zoom-cid]').forEach(el => {
       el.onclick = (e) => { e.stopPropagation(); openCardLightbox(el.dataset.zoomCid); };
     });
+    grid.querySelectorAll('[data-center-use-skill]').forEach(btn => {
+      btn.onclick = () => useSkillCard(cpIdx, Number(btn.dataset.centerUseSkill));
+    });
 
     // 3. 右側面板：玩家分數技能 ＋ 公開交換市場 ＋ 班級微笑楓香樹 ＋ 紀錄
     const rightEl = document.getElementById('v6RightPanel');
@@ -28206,6 +28529,10 @@ function createV6BoardController(ctx) {
                     <button type="button" class="v6-skill-trigger-btn" data-char-active="${idx}" ${!isAct || p.activeSkillUsed || isRolling ? 'disabled' : ''} title="${sk.activeDesc}">
                       ${p.activeSkillUsed ? `✅ ${sk.activeName}（已用）` : `⚡ ${sk.activeName}（1次）`}
                     </button>
+                    ${(p.skills || []).map((sid, sIdx) => {
+                      const skCard = getV6SkillCardById(sid);
+                      return `<button type="button" class="v6-skill-trigger-btn is-skillcard" data-right-use-skill="${idx}:${sIdx}" ${!isAct || isRolling ? 'disabled' : ''} title="${skCard.shortDesc}">${skCard.icon} ${skCard.name}</button>`;
+                    }).join('')}
                     ${p.companion && p.companion.remainingSteps > 0 ? `
                       <button type="button" class="v6-skill-trigger-btn is-mentor" data-mentor-active="${idx}" ${!isAct || p.companion.abilityUsed || isRolling ? 'disabled' : ''} title="${mentorAb?.abilityDesc || ''}">
                         🌟 ${p.companion.name}(剩${p.companion.remainingSteps}格)${p.companion.abilityUsed ? '·已用' : '·發動'}
@@ -28275,6 +28602,12 @@ function createV6BoardController(ctx) {
       });
       rightEl.querySelectorAll('[data-mentor-active]').forEach(b => {
         b.onclick = () => useMentorActiveAbility(Number(b.dataset.mentorActive));
+      });
+      rightEl.querySelectorAll('[data-right-use-skill]').forEach(b => {
+        b.onclick = () => {
+          const [pI, sI] = String(b.dataset.rightUseSkill).split(':').map(Number);
+          useSkillCard(pI, sI);
+        };
       });
       rightEl.querySelectorAll('[data-zoom-cid]').forEach(el => {
         el.onclick = () => openCardLightbox(el.dataset.zoomCid);
