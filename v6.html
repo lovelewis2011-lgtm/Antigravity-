@@ -25629,7 +25629,7 @@ function createV6BoardController(ctx) {
   let modalState = null;
   let lightboxOpen = false;
   const pendingTimers = new Set();
-  const V6_IDLE_HINT_MS = 10000; // 學生 10 秒內未選擇時，自動提供柔和智慧提示加速流暢度
+  const V6_IDLE_HINT_MS = 5000; // 學生 5 秒內未選擇時，自動提供柔和智慧提示加速流暢度
   let idleHintTimer = null;
   let idleHintToken = 0;
 
@@ -25676,7 +25676,7 @@ function createV6BoardController(ctx) {
     });
     const banner = document.createElement('div');
     banner.className = 'v6-smart-hint-banner';
-    banner.innerHTML = `<span class="v6-hint-icon">💡</span><span><strong>10 秒小幫手提示：</strong>${message}</span>`;
+    banner.innerHTML = `<span class="v6-hint-icon">💡</span><span><strong>5 秒小幫手提示：</strong>${message}</span>`;
     bodyEl.insertBefore(banner, bodyEl.firstChild);
 
     targets.forEach(({ selector, tag }) => {
