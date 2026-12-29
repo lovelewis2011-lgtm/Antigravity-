@@ -24902,6 +24902,74 @@ function hasAnyPlayableCardAcrossTracksV6(state, player, engine) {
   return false;
 }
 
+// 進故事接龍站無相容牌時的貼心補給：優先從目前 3 本班級故事書最急需（已推進較多格優先）的類別免費補抽 1 張牌，不扣分、不白跑一趟！
+function drawNeededCardForBlockedStoryV6(state, playerIdx, engine, rng = Math.random) {
+  const player = state.players?.[playerIdx];
+  if (!player) return { ok: false, reason: '無效的玩家' };
+
+  // 依故事書推進進度由高到低排序（快完成的故事書最急需！），收集對應的下一格需求
+  const orderedTracks = [...(state.storyTracks || [])]
+    .filter(tr => tr && tr.nextSlotIndex < (tr.slots?.length || 0))
+    .sort((a, b) => (b.nextSlotIndex || 0) - (a.nextSlotIndex || 0));
+
+  for (const tr of orderedTracks) {
+    const need = tr.slots[tr.nextSlotIndex]?.need;
+    if (!need || !state.decks[need]) continue;
+    // 若牌庫空且棄牌區有牌，先安全重洗補入牌庫
+    if (state.decks[need].length === 0 && state.discards[need]?.length > 0) {
+      state.decks[need] = shuffleList(state.discards[need], rng);
+      state.discards[need] = [];
+    }
+    if (state.decks[need].length === 0) continue;
+
+    // 優先挑一張在該本故事書為 🟢 直接可出（其次 🟡 說明可出）的牌；否則抽牌庫頂 1 張
+    let pickedId = null;
+    if (engine) {
+      const directMatch = state.decks[need].find(cid =>
+        evaluateCardPlayabilityV6(cid, tr, engine, { freeExplain: !!player.turnFreeExplain }).status === 'playable'
+      );
+      if (directMatch) {
+        pickedId = takeSpecificFromDeckV6(state, need, directMatch);
+      } else {
+        const expMatch = state.decks[need].find(cid =>
+          evaluateCardPlayabilityV6(cid, tr, engine, { freeExplain: !!player.turnFreeExplain }).status === 'explainable'
+        );
+        if (expMatch) pickedId = takeSpecificFromDeckV6(state, need, expMatch);
+      }
+    }
+    if (!pickedId) pickedId = drawCardFromDeckV6(state, need, rng);
+    if (pickedId) {
+      player.hand.push(pickedId);
+      return {
+        ok: true,
+        cardId: pickedId,
+        category: need,
+        trackLabel: tr.label,
+        trackIcon: tr.icon,
+        needDiscard: player.hand.length > V6_HAND_LIMIT
+      };
+    }
+  }
+
+  // 安全退路：若上述類別牌庫全空，從任一尚有牌的核心分類抽 1 張
+  const fallbackCats = shuffleList(V6_CORE_CATS, rng);
+  for (const cat of fallbackCats) {
+    const cid = drawCardFromDeckV6(state, cat, rng);
+    if (cid) {
+      player.hand.push(cid);
+      return {
+        ok: true,
+        cardId: cid,
+        category: cat,
+        trackLabel: '班級故事書',
+        trackIcon: '📖',
+        needDiscard: player.hand.length > V6_HAND_LIMIT
+      };
+    }
+  }
+  return { ok: false, reason: '所有分類牌庫目前皆無牌可抽' };
+}
+
 // 執行打出一張核心卡到指定公共故事線（每張合法打出 +1 分；若完成故事自動存圖鑑、升微笑樹並開新故事線）
 function playCardToTrackV6(state, playerIdx, cardId, trackSlotIdx, engine, opts = {}) {
   const player = state.players[playerIdx];
@@ -26328,23 +26396,55 @@ function createV6BoardController(ctx) {
         }, onDone);
         return;
       }
-      addLog('📖 抵達故事接龍站，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
-      ctx.audio.sfx.gentleHint();
+      const supply = drawNeededCardForBlockedStoryV6(ctx.state, playerIdx, ctx.engine);
+      const supplyCard = supply.ok ? ctx.engine.byId(supply.cardId) : null;
+      if (supplyCard) {
+        addLog(`🎁 抵達故事接龍站暫無相容牌，獲得免費急需靈感補給【${formatCardCode(supplyCard.id)} ${supplyCard.name}】（對應 ${supply.trackLabel} 所需的 ${CAT_LABELS[supply.category] || supply.category}）！`);
+        ctx.audio.sfx.cardFlip();
+        ctx.audio.speak(`目前還沒有相容卡牌沒關係！免費補給你一張故事書最急需的${supplyCard.name}，下次就能接龍囉！`);
+      } else {
+        addLog('📖 抵達故事接龍站，目前手牌暫無相容卡牌（不扣分，再遇到 1 次將贈免費市場交換！）');
+        ctx.audio.sfx.gentleHint();
+      }
       ctx.save();
-      openModalShell('📖 故事接龍站（目前暫無相容卡牌）', `
+      renderBoardView();
+      openModalShell(supplyCard ? '🎁 故事接龍站・免費急需卡補給！' : '📖 故事接龍站（目前暫無相容卡牌）', `
         <div style="text-align:center;padding:8px;">
-          <div style="font-size:40px;">🌱</div>
-          <div style="font-size:16.5px;font-weight:900;color:#4A2B18;margin:6px 0;">
-            目前手牌中還沒有可以接上 3 本班級故事書的卡牌喔！（<strong>不會扣分</strong>）
+          ${supplyCard ? `
+            <div style="font-size:15.5px;font-weight:900;color:#4A2B18;margin-bottom:8px;">
+              目前手牌暫無相容卡（<strong>不會扣分</strong>），馬上免費補抽 1 張【${supply.trackIcon} ${supply.trackLabel}】最缺的 <strong>${CAT_LABELS[supply.category] || supply.category}</strong>！
+            </div>
+            <div style="display:flex;justify-content:center;margin:10px 0;">
+              <div class="v6-select-card state-playable" style="cursor:default;width:min(250px, 88%);">
+                <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${supplyCard.id}" data-v6-zoom-list="${supplyCard.id}" title="放大檢視卡片">🔍 放大</button>
+                <div class="v6-hand-card-top">
+                  <span class="v6-cat-tag cat-${supplyCard.category}">${formatCardCode(supplyCard.id)}・${CAT_LABELS[supplyCard.category] || supplyCard.category}</span>
+                  <span class="v6-state-chip state-playable">🎁 急需補給</span>
+                </div>
+                ${renderCardThumbHTML(supplyCard, ctx, '')}
+                <div class="v6-hand-title card-text-speakable" data-card-id="${supplyCard.id}">🔊 ${supplyCard.name}</div>
+                <div style="font-size:11.5px;color:#6B4D35;font-weight:700;">${supplyCard.shortText || ''}</div>
+              </div>
+            </div>
+          ` : `
+            <div style="font-size:40px;">🌱</div>
+            <div style="font-size:16.5px;font-weight:900;color:#4A2B18;margin:6px 0;">
+              目前手牌中還沒有可以接上 3 本班級故事書的卡牌喔！（<strong>不會扣分</strong>）
+            </div>
+          `}
+          <div style="font-size:13px;font-weight:800;color:#6B4D35;background:#FFF4DC;padding:8px 12px;border-radius:12px;border:2px solid #D9A55B;">
+            💡 小提醒：如果下一次抵達故事接龍站依然無法出牌，還會免費贈送 1 次「🏪 公開市場交換協助」！
           </div>
-          <div style="font-size:13.5px;font-weight:800;color:#6B4D35;background:#FFF4DC;padding:8px 12px;border-radius:12px;border:2px solid #D9A55B;">
-            💡 小提醒：如果下一次抵達故事接龍站依然無法出牌，將免費贈送 1 次「🏪 公開市場交換協助」！
-          </div>
-          <button type="button" class="btn-primary" id="v6BlockedOkBtn" style="margin-top:12px;">✨ 沒關係，繼續冒險！</button>
+          <button type="button" class="btn-primary" id="v6BlockedOkBtn" style="margin-top:12px;">${supplyCard ? '✨ 收下急需卡，繼續冒險！' : '✨ 沒關係，繼續冒險！'}</button>
         </div>
       `, { locked: true });
       const b = document.getElementById('v6BlockedOkBtn');
-      if (b) b.onclick = () => { closeModal(true); if (typeof onDone === 'function') onDone(); };
+      if (b) {
+        b.onclick = () => {
+          closeModal(true);
+          ensureHandLimit(playerIdx, onDone);
+        };
+      }
       return;
     }
 
@@ -27279,7 +27379,7 @@ function createV6BoardController(ctx) {
       public_tracks: [
         { title: '🟢 基礎最多出 2 張', desc: '每張合法出牌 +1 分！微笑樹 Lv.4 或技能卡可升至 3 張，留棒接力最好玩！' },
         { title: '🌟 故事完成雙贏獎', desc: '完成最後一張 R 收尾再 +1 分（共 +2 分），且同書有貢獻的其他小隊各得 +1 分！' },
-        { title: '🟡 創意說明＆卡手救援', desc: '黃燈說出合理理由也能出牌；無牌可出不扣分，連 2 次贈免費市場交換！' }
+        { title: '🟡 創意說明＆急需補給', desc: '黃燈說出合理理由也能出牌；進站無牌可出時直接免費補抽 1 張急需卡，連 2 次再贈免費市場交換！' }
       ],
       tree_and_win: [
         { title: '🌪️ 故事完成驚喜事件', desc: '每完成 1 本班級故事書就翻開 1 張校園驚喜事件（楓香大風吹、校長技能空投等），局局有反轉！' },
