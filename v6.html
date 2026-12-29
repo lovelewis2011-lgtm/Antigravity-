@@ -23996,16 +23996,18 @@ function createBoardController(ctx) {
 // SBIOR 校園冒險大富翁 V6.0 — 策略卡牌冒險模式核心純邏輯引擎
 // 設計原則：
 // 1. 完整沿用 204 張原始卡牌與 compatibility.js 相容性資料，嚴格保證「單一卡牌實例不重複」不變量
-// 2. 公平六面骰搭配「每 3 次擲骰必觸發 1 次走到公共故事線」保底機制（棋盤故事線最大間距 <= 6 格，保證 1~6 點自然抵達）
-// 3. 每隊開局發 4 張起始手牌：必含 S 情境卡與 B 行為卡各 1 張（且彼此相容），其餘 2 張從核心牌庫隨機抽取；手牌上限 8 張、技能卡獨立上限 3 張
-// 4. 3 條標準公共故事線（S→B→I→O→R），三態相容檢查（playable / explainable / unplayable）
-// 5. 所有個人競賽分數只由合法出牌取得（+1/張），與班級微笑樹協力成長完全分離
+// 2. 公平六面骰搭配「每 2 次擲骰必觸發 1 次走到故事接龍站」保底機制（40 格設 10 格故事接龍站，最大間距 <= 4 格）
+// 3. 每隊開局發 5 張起始手牌：必含 1 張 S 情境卡 + 2 張 B 行為卡 + 1 張 I 影響卡 + 1 張隨機卡（優先自黃金套組 O/R 打散分配）；手牌上限 8 張、技能卡獨立上限 3 張
+// 4. 3 本標準班級故事書（S→B→I→O→R）同時展開，三態相容檢查（playable / explainable / unplayable），每次進站基礎最多出 2 張（Lv.4 微笑樹或技能可升至 3+ 張）
+// 5. 計分規則：每張合法出牌 +1 分；完成整本 SBIOR 故事書時，收尾者再獲 +1 分收尾獎勵（該張共 +2 分），且同本書曾貢獻出牌的其他小隊各獲 +1 分共創獎！
 // 6. 無押幣下注、無隨機扣分、無倍數賭博；所有技能須成功發動後才扣除次數
 const V6_CORE_CATS = ['S', 'B', 'I', 'O', 'R'];
 const V6_ALL_CATS = ['S', 'B', 'I', 'O', 'R', 'ICEBERG'];
 const V6_HAND_LIMIT = 8;
 const V6_SKILL_LIMIT = 3;
-const V6_BASE_MAX_PLAY_PER_VISIT = 3;
+const V6_BASE_MAX_PLAY_PER_VISIT = 2;
+const V6_STORY_FINISH_BONUS = 1;
+const V6_STORY_COOP_CONTRIBUTOR_BONUS = 1;
 const V6_VICTORY_SCORE_PRESETS = [5, 8, 12, 20];
 const V6_MAX_ROUNDS_OPTIONS = [10, 15, 20, 0]; // 0 = 不限回合（達勝利分數即完成當輪結算）
 
@@ -24203,7 +24205,7 @@ const V6_TILE_DEFS = {
   OBSERVATORY: { type: 'OBSERVATORY', badge: '天文台', name: '圓頂天文台', desc: '楓樹地標：隱藏師長 NPC 互動送抽牌或技能卡！', isCorner: true },
   PLAYGROUND:  { type: 'PLAYGROUND',  badge: '操場', name: '藍紅操場',   desc: '楓樹地標：楓樹文化探索（得抽牌/換牌/技能卡/微笑樹能量，無扣分）！', isCorner: true },
   COURTYARD:   { type: 'COURTYARD',   badge: '中庭', name: '八角星中庭', desc: '楓樹地標：友善幸運翻牌（6 張純獎勵策略卡，無扣分）！', isCorner: true },
-  STORY:       { type: 'STORY',       badge: '接龍', name: '故事接龍站', desc: '任選 1 本班級故事書，最多打出 3 張相容牌（每張 +1 分）！' },
+  STORY:       { type: 'STORY',       badge: '接龍', name: '故事接龍站', desc: '三本班級故事書同時展開！基礎最多出 2 張相容牌（每張 +1 分，收尾再 +1 分、共創隊各 +1 分）！' },
   SKILL:       { type: 'SKILL',       badge: '技能', name: '技能補給站', desc: '獲得 1 張獨立技能卡（上限 3 張）！' },
   S:           { type: 'S',           badge: 'S',   name: 'S 情境抽牌', desc: '抽取 1 張 S 情境卡加入手牌' },
   B:           { type: 'B',           badge: 'B',   name: 'B 行為抽牌', desc: '抽取 1 張 B 行為卡加入手牌' },
@@ -24643,14 +24645,14 @@ function refreshMarketV6(state, targetCat = null, rng = Math.random) {
   refillMarketV6(state, rng);
 }
 
-// 建立全新 V6.0 策略遊戲完整初始狀態（含受控隨機起始手牌：每隊 S/B/I/O/R 各 1 張且至少含一組相容關係！）
+// 建立全新 V6.0 策略遊戲完整初始狀態（開局 5 張：1 S + 2 B + 1 I + 1 隨機，並以黃金故事套組打散確保三線連貫！）
 function createV6StrategyState(opts = {}) {
   const {
     allCards = [],
     engine,
     players = [],
     boardSize = 40,
-    victoryScore = 8,
+    victoryScore = 12,
     maxRounds = 15,
     juniorMode = false, // 低年級模式：3 條全基礎故事線
     rng = Math.random
@@ -24672,7 +24674,7 @@ function createV6StrategyState(opts = {}) {
     boardViewMode: '2d',
     animSpeed: 1,
     juniorMode: !!juniorMode,
-    victoryScore: Math.max(3, Math.min(50, Number(victoryScore || 8))),
+    victoryScore: Math.max(3, Math.min(50, Number(victoryScore || 12))),
     maxRounds: Number(maxRounds ?? 15), // 0 表示不限回合
     currentRound: 1,
     finalRoundTriggered: false,
@@ -24732,14 +24734,29 @@ function createV6StrategyState(opts = {}) {
   // 先從各牌庫中精準取出這 setCount 組完整套組的 5*setCount 張牌（嚴格維持實例唯一！）
   const pulledSets = pickedSets.map(set => set.map((cid, idx) => takeSpecificFromDeckV6(state, V6_CORE_CATS[idx], cid)));
 
-  // 準備每位玩家的 4 張手牌容器，並將套組卡片錯開打散分配！
+  // 準備每位玩家的 5 張手牌容器：必含 1 張 S + 2 張 B + 1 張 I + 1 張隨機卡（優先自套組 O/R 打散分配！）
   const hands = Array.from({ length: teamCount }, () => []);
   const leftoverSetCards = []; // 沒直接進手牌的套組關鍵卡，優先放公開市場與牌庫最上方！
 
+  // 輔助函式：替第 2 張 B 優先挑一張與第 1 張 B 不同情緒極性的牌（一正一衝最有彈性），嚴格從 B 牌庫唯一取出！
+  const drawDiverseSecondB = (firstBId) => {
+    const firstB = engine && firstBId ? engine.byId(firstBId) : null;
+    if (firstB && firstB.valence && state.decks.B.length > 0) {
+      const wantValence = firstB.valence === 'positive' ? 'conflict' : 'positive';
+      const altId = state.decks.B.find(id => {
+        const c = engine.byId(id);
+        return c && c.valence === wantValence;
+      });
+      if (altId) return takeSpecificFromDeckV6(state, 'B', altId);
+    }
+    return drawCardFromDeckV6(state, 'B', rng);
+  };
+
   if (teamCount === 1 && pulledSets.length >= 1) {
-    // 單隊模式：拿到第 0 組的 S, B, I, O 四張（必含 S+B），其餘 R 與第 1/2 組套組放入公開市場與牌庫頂，三條線隨時同時展開！
+    // 單隊模式：1 張 S + 2 張 B（套組 B ＋ 另一極性 B）+ 1 張 I + 1 張隨機（套組 O）；R 與第 1/2 組套組放入公開市場與牌庫頂！
     const [sId, bId, iId, oId, rId] = pulledSets[0];
-    [sId, bId, iId, oId].forEach(id => { if (id) hands[0].push(id); });
+    const b2Id = drawDiverseSecondB(bId);
+    [sId, bId, b2Id, iId, oId].forEach(id => { if (id) hands[0].push(id); });
     if (rId) leftoverSetCards.push({ cat: 'R', id: rId });
     for (let sIdx = 1; sIdx < pulledSets.length; sIdx++) {
       pulledSets[sIdx].forEach((id, catIdx) => {
@@ -24748,46 +24765,52 @@ function createV6StrategyState(opts = {}) {
     }
   } else if (pulledSets.length >= teamCount) {
     // 多人模式（2~5 隊）：
-    // 1) 每隊先拿到 1 張 S（第 i 組）與 1 張 B（刻意錯開拿第 (i+1)%teamCount 組的 B！鼓勵全班接力與交換互動！）
-    const iorPool = [];
+    // 1) 每隊先拿到 1 張 S（第 i 組）＋ 第 1 張 B（刻意錯開拿第 (i+1)%teamCount 組的 B！）＋ 第 2 張 B（不同極性增加應變彈性）
+    const iPool = [];
+    const orPool = [];
     for (let i = 0; i < teamCount; i++) {
       const sId = pulledSets[i][0];
-      const bId = pulledSets[(i + 1) % teamCount][1];
+      const b1Id = pulledSets[(i + 1) % teamCount][1];
+      const b2Id = drawDiverseSecondB(b1Id);
       if (sId) hands[i].push(sId);
-      if (bId) hands[i].push(bId);
-      if (pulledSets[i][2]) iorPool.push({ cat: 'I', id: pulledSets[i][2] });
-      if (pulledSets[i][3]) iorPool.push({ cat: 'O', id: pulledSets[i][3] });
-      if (pulledSets[i][4]) iorPool.push({ cat: 'R', id: pulledSets[i][4] });
+      if (b1Id) hands[i].push(b1Id);
+      if (b2Id) hands[i].push(b2Id);
+      if (pulledSets[i][2]) iPool.push({ cat: 'I', id: pulledSets[i][2] });
+      if (pulledSets[i][3]) orPool.push({ cat: 'O', id: pulledSets[i][3] });
+      if (pulledSets[i][4]) orPool.push({ cat: 'R', id: pulledSets[i][4] });
     }
-    // 2) 將前 teamCount 組的 I / O / R 卡打散，每人各分 2 張，剩餘留進公開市場／牌庫頂
-    const shuffledIOR = shuffleList(iorPool, rng);
+    // 2) 將前 teamCount 組的 I 卡打散，每人必發 1 張 I
+    const shuffledI = shuffleList(iPool, rng);
+    for (let i = 0; i < teamCount; i++) {
+      if (shuffledI[i]) hands[i].push(shuffledI[i].id);
+    }
+    // 3) 將前 teamCount 組的 O / R 卡打散，每人發 1 張作為第 5 張隨機卡；剩餘留進公開市場／牌庫頂！
+    const shuffledOR = shuffleList(orPool, rng);
     let cursor = 0;
-    for (let round = 0; round < 2; round++) {
-      for (let i = 0; i < teamCount; i++) {
-        if (cursor < shuffledIOR.length) {
-          hands[i].push(shuffledIOR[cursor++].id);
-        }
+    for (let i = 0; i < teamCount; i++) {
+      if (cursor < shuffledOR.length) {
+        hands[i].push(shuffledOR[cursor++].id);
       }
     }
-    while (cursor < shuffledIOR.length) {
-      leftoverSetCards.push(shuffledIOR[cursor++]);
+    while (cursor < shuffledOR.length) {
+      leftoverSetCards.push(shuffledOR[cursor++]);
     }
-    // 3) 若 teamCount < 3（如 2 隊），將多出的第 3 組完整套組放入公開市場與牌庫頂端，讓三條線同步展開！
+    // 4) 若 teamCount < 3（如 2 隊），將多出的第 3 組完整套組放入公開市場與牌庫頂端，讓三條線同步展開！
     for (let sIdx = teamCount; sIdx < pulledSets.length; sIdx++) {
       pulledSets[sIdx].forEach((id, catIdx) => {
         if (id) leftoverSetCards.push({ cat: V6_CORE_CATS[catIdx], id });
       });
     }
   } else {
-    // 安全退路（若自訂精簡牌庫不足時）：依原 4 張規則補齊
+    // 安全退路（若自訂精簡牌庫不足時）：依 1S + 2B + 1I + 1隨機 補齊 5 張
     for (let i = 0; i < teamCount; i++) {
       const sId = drawCardFromDeckV6(state, 'S', rng);
-      if (sId) hands[i].push(sId);
-      const bId = drawCardFromDeckV6(state, 'B', rng);
-      if (bId) hands[i].push(bId);
-      for (let extra = 0; extra < 2; extra++) {
-        const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0);
-        if (!avail.length) break;
+      const b1Id = drawCardFromDeckV6(state, 'B', rng);
+      const b2Id = drawDiverseSecondB(b1Id);
+      const iId = drawCardFromDeckV6(state, 'I', rng);
+      [sId, b1Id, b2Id, iId].forEach(id => { if (id) hands[i].push(id); });
+      const avail = V6_CORE_CATS.filter(c => state.decks[c].length > 0);
+      if (avail.length) {
         const pickCat = avail[Math.floor(rng() * avail.length)];
         const cid = drawCardFromDeckV6(state, pickCat, rng);
         if (cid) hands[i].push(cid);
@@ -24945,8 +24968,50 @@ function playCardToTrackV6(state, playerIdx, cardId, trackSlotIdx, engine, opts 
 
   // 4. 檢查此條公共故事線是否完成！
   let completedStory = null;
+  let storyCompletionBonuses = null;
   let treeEvents = [];
   if (track.nextSlotIndex >= track.slots.length) {
+    // 雙贏共創完成故事獎勵：
+    // - 收尾者額外獲得 +1 分故事收尾獎（含出 R 卡原本 +1 分，該張合計 +2 分）
+    // - 同本故事書內曾貢獻出牌的其他小隊各獲得 +1 分故事共創獎（鼓勵前面踴躍接力！）
+    player.score += V6_STORY_FINISH_BONUS;
+    const contributorIndices = new Set();
+    for (const s of track.slots) {
+      if (typeof s.playedByIdx === 'number' && s.playedByIdx !== playerIdx && state.players[s.playedByIdx]) {
+        contributorIndices.add(s.playedByIdx);
+      }
+    }
+    const contributorBonuses = [];
+    for (const cIdx of contributorIndices) {
+      const cpObj = state.players[cIdx];
+      cpObj.score += V6_STORY_COOP_CONTRIBUTOR_BONUS;
+      contributorBonuses.push({
+        playerIdx: cIdx,
+        playerName: cpObj.name,
+        bonus: V6_STORY_COOP_CONTRIBUTOR_BONUS
+      });
+    }
+    storyCompletionBonuses = {
+      finisherIdx: playerIdx,
+      finisherName: player.name,
+      finisherBonus: V6_STORY_FINISH_BONUS,
+      contributorBonuses
+    };
+
+    // 確認是否因完成故事獎勵而達標觸發最後一輪！
+    if (!state.finalRoundTriggered) {
+      if (player.score >= state.victoryScore) {
+        state.finalRoundTriggered = true;
+        state.finalRoundTriggeredBy = player.name;
+      } else {
+        const reached = contributorBonuses.find(cb => state.players[cb.playerIdx].score >= state.victoryScore);
+        if (reached) {
+          state.finalRoundTriggered = true;
+          state.finalRoundTriggeredBy = reached.playerName;
+        }
+      }
+    }
+
     completedStory = {
       trackId: track.trackId,
       kind: track.kind,
@@ -24991,6 +25056,7 @@ function playCardToTrackV6(state, playerIdx, cardId, trackSlotIdx, engine, opts 
     cardId,
     playMode: slot.playMode,
     completedStory,
+    storyCompletionBonuses,
     passiveBonusDraw,
     treeEvents,
     needDiscard: player.hand.length > V6_HAND_LIMIT
@@ -25193,7 +25259,7 @@ function addSmileTreeEnergyV6(state, amount, rng = Math.random) {
   const thresholds = [
     { lv: 2, pct: 25, title: 'Lv.2 全班抽牌補給！', desc: '微笑樹長出翠綠新葉！全班每隊免費抽 1 張隨機核心牌！' },
     { lv: 3, pct: 50, title: 'Lv.3 全班技能補給！', desc: '微笑樹綠轉金黃！全班每隊獲得 1 張策略技能卡（未滿 3 張自動收入）！' },
-    { lv: 4, pct: 75, title: 'Lv.4 全班額外出牌光環！', desc: '微笑樹暖金成熟！全班本局故事線單次出牌上限 +1（最多可出 4 張）！' },
+    { lv: 4, pct: 75, title: 'Lv.4 全班額外出牌光環！', desc: '微笑樹暖金成熟！全班本局故事接龍單次出牌上限 +1（基礎 2 張變 3 張）！' },
     { lv: 5, pct: 100, title: 'Lv.5 終極合作任務解鎖！', desc: '楓香微笑樹滿開金黃！全班解鎖「校園微笑守護者終極合作任務」！' }
   ];
 
@@ -25311,16 +25377,16 @@ const V6_GAME_MASTER_SLIDES = [
   {
     id: 'hand_and_draw',
     artKey: 'think',
-    title: '🃏 開局 4 張手牌與「公開交換市場」',
-    speech: '開局每隊會拿到 4 張精心打散配對的故事卡（一定包含 S 情境卡與 B 行為卡各 1 張），保證大家手上的牌一定能順利接龍出完整故事！核心手牌上限 8 張，超過由自己棄牌；踩到「🏪 卡牌交換市場」能和市場換牌，踩到「🔄 強制換牌站」還能查看別隊手牌直接強制換 1 張（沒想要的也能選擇不換）！',
-    tts: '開局每隊會拿到四張精心打散配對的故事卡，包含情境卡和行為卡各一張，保證全班一定能接龍出完整故事！踩到卡牌交換市場可以和公開市場換牌，踩到強制換牌站還能查看別隊手牌直接強制交換一張，如果沒有想要的也可以選擇不換喔！'
+    title: '🃏 開局 5 張手牌（1S+2B+1I+1隨機）與「交換市場」',
+    speech: '開局每隊會拿到 5 張精心打散配對的故事卡（必定包含 1 張 S 情境卡、2 張 B 行為卡、1 張 I 影響卡 ＋ 1 張隨機卡），保證三本故事書一開局就能快速連貫接龍！核心手牌上限 8 張，超過由自己棄牌；踩到「🏪 卡牌交換市場」能和市場換牌，踩到「🔄 強制換牌站」還能查看別隊手牌直接強制換 1 張（沒想要的也能選擇不換）！',
+    tts: '開局每隊會拿到五張精心打散配對的故事卡，必定包含一張情境卡、兩張行為卡、一張影響卡，加上一張隨機卡，讓三本故事書一開局就能順暢接龍！踩到卡牌交換市場可以和公開市場換牌，踩到強制換牌站還能查看別隊手牌直接強制交換一張，如果沒有想要的也可以選擇不換喔！'
   },
   {
     id: 'public_tracks',
     artKey: 'idea',
-    title: '📖 三本班級故事書同時展開（每 2 擲必進故事接龍站！）',
-    speech: '棋盤中央有 3 本「班級故事書 A / B / C」（都是 S → B → I → O → R！）同時展開一起遊玩！而且「每 2 次擲骰子一定會觸發 1 次走到故事接龍站」，加上高密度 10 格故事接龍站，步步有驚喜！走到故事接龍站時，三條故事線一次全展開，你可以自由跨書連續打出最多 3 張相容卡牌，每張拿 🏆 +1 分！綠燈直接出、黃燈說出合理理由也能出！',
-    tts: '棋盤中央有三本班級故事書 A、B、C，可以三條線同時展開一起遊玩！而且每兩次擲骰子，一定會觸發一次走到故事接龍站！走到故事接龍站時，三本故事書會一起展開，你可以自由跨線連續打出最多三張相容卡牌，每張拿一分！綠燈直接出牌，黃燈說出合理理由也能出牌！'
+    title: '📖 三本班級故事書同時展開（每次最多出 2 張・收尾共創雙贏！）',
+    speech: '棋盤中央有 3 本「班級故事書 A / B / C」（S → B → I → O → R）同時展開遊玩！而且每 2 擲必進故事接龍站，每次進站基礎最多出 2 張牌（微笑樹 Lv.4 可升至 3 張）！每打出 1 張得 🏆 +1 分；完成整本故事書收尾時，收尾隊額外再得 +1 分（該張共 +2 分），且同本書曾貢獻出牌的其他小隊也能各得 +1 分共創獎！',
+    tts: '棋盤中央有三本班級故事書 A、B、C 同時展開遊玩！每兩次擲骰必進故事接龍站，每次基礎最多出兩張相容卡牌，每張得一分！當完成整本故事書收尾時，收尾小隊額外再得一分，而且在這本書裡有貢獻出牌的其他小隊，也都能各得一分共創獎勵喔！'
   },
   {
     id: 'tree_and_win',
@@ -26242,6 +26308,7 @@ function createV6BoardController(ctx) {
       pl.bonusNextStoryPlay = 0;
     }
     let playedThisVisit = 0;
+    let earnedThisVisit = 0;
     let pendingExplain = null; // { cardId, trackIdx }
 
     const hasAnyInitially = hasAnyPlayableCardAcrossTracksV6(ctx.state, pl, ctx.engine);
@@ -26392,37 +26459,47 @@ function createV6BoardController(ctx) {
         `;
       }).join('');
 
-      openModalShell(`📖 故事接龍站・三線同時展開（已出 ${playedThisVisit} / ${maxPlays} 張・每張 +1 分）`, `
+      openModalShell(`📖 故事接龍站・三線同時展開（已出 ${playedThisVisit} / ${maxPlays} 張・出牌 +1 分・收尾再 +1 / 共創隊各 +1）`, `
         <div class="v6-bench-tracks-stack">${allTracksHTML}</div>
         ${explainBoxHTML}
         <div style="font-size:12.5px;font-weight:900;color:#5A3820;margin-top:6px;">
-          🖐️ 3 本班級故事書同時展開！直接點選卡片下方的 <strong>🟢 接 A / B / C</strong>（或 <strong>🟡 說明接</strong>），可自由跨書連續出牌（目前競賽分：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
+          🖐️ 3 本班級故事書同時展開！直接點選卡片下方的 <strong>🟢 接 A / B / C</strong>（或 <strong>🟡 說明接</strong>），每次最多出 ${maxPlays} 張，完成整本故事收尾再 +1 分、同書共創隊各 +1 分（目前：🏆 ${pl.score} / ${ctx.state.victoryScore} 分）：
         </div>
         <div class="v6-modal-cards-grid">${handHTML}</div>
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
           <button type="button" class="btn-primary" id="v6FinishPlayVisitBtn">
-            ${playedThisVisit > 0 ? `✅ 完成出牌（共得 +${playedThisVisit} 分）` : '這次先不出牌，結束回合'}
+            ${playedThisVisit > 0 ? `✅ 完成出牌（已出 ${playedThisVisit} 張・共得 +${earnedThisVisit} 分）` : '這次先不出牌，結束回合'}
           </button>
         </div>
       `, { locked: true });
 
       const handlePlaySuccess = (res, usedTrackIdx) => {
         playedThisVisit += 1;
+        earnedThisVisit += 1 + (res.storyCompletionBonuses?.finisherBonus || 0);
         pendingExplain = null;
         focusedTrackIdx = usedTrackIdx;
         const c = ctx.engine.byId(res.cardId);
         const trLabel = res.completedStory ? res.completedStory.label : ctx.state.storyTracks[usedTrackIdx].label;
-        addLog(`📖 在【${trLabel}】打出【${c?.name || res.cardId}】（🏆 +1 分，目前 ${pl.score} 分）`);
-        ctx.audio.sfx.matchSuccess();
-        ctx.audio.speak(`成功在${trLabel}打出${c?.name || ''}，獲得一分！`);
+        const bonusInfo = res.storyCompletionBonuses;
+        if (res.completedStory && bonusInfo) {
+          const coopTxt = bonusInfo.contributorBonuses.length > 0
+            ? `；🤝 共創貢獻隊 ${bonusInfo.contributorBonuses.map(x => `${x.playerName}+${x.bonus}分`).join('、')}`
+            : '';
+          addLog(`📖 在【${trLabel}】打出收尾卡【${c?.name || res.cardId}】（出牌 +1 ＋ 收尾獎 +${bonusInfo.finisherBonus} = 🏆 +${1 + bonusInfo.finisherBonus} 分，目前 ${pl.score} 分${coopTxt}）`);
+          ctx.audio.sfx.victoryFanfare();
+          ctx.audio.speak(`太棒了！完成整本${trLabel}！收尾獲得兩分${bonusInfo.contributorBonuses.length > 0 ? '，一起參與這本書的小隊也都各得一分共創獎' : ''}！`);
+          ctx.showToast(`🌟 完成【${trLabel}】！收尾共 +2 分${coopTxt}！馬上翻開校園驚喜事件！`);
+        } else {
+          addLog(`📖 在【${trLabel}】打出【${c?.name || res.cardId}】（🏆 +1 分，目前 ${pl.score} 分）`);
+          ctx.audio.sfx.matchSuccess();
+          ctx.audio.speak(`成功在${trLabel}打出${c?.name || ''}，獲得一分！`);
+        }
         ctx.save();
         renderBoardView();
 
         let surpriseRes = null;
         if (res.completedStory) {
           addLog(`🌟 班級故事書【${res.completedStory.label} #${res.completedStory.storySeq}】圓滿完成並收進班級故事書架！楓香微笑樹成長，開啟全新故事書！`);
-          ctx.audio.sfx.victoryFanfare();
-          ctx.showToast(`🌟 完成一本班級故事書並收進書架！馬上翻開校園驚喜事件！`);
           surpriseRes = triggerCampusSurpriseEventV6(ctx.state, ctx.engine);
           ctx.save();
           renderBoardView();
@@ -27195,14 +27272,14 @@ function createV6BoardController(ctx) {
         { title: '🔍 卡片隨時放大', desc: '點擊任何卡片上的「🔍 放大」即可開 4K 超大卡並聽語音！' }
       ],
       hand_and_draw: [
-        { title: '🖐️ 開局 4 張手牌', desc: '必含相容的 S 情境卡與 B 行為卡各 1 張＋隨機 2 張；上限 8 張自選棄牌。' },
+        { title: '🖐️ 開局 5 張黃金手牌', desc: '必含 1 張 S + 2 張 B + 1 張 I + 1 張隨機卡（O/R）；上限 8 張自選棄牌。' },
         { title: '✨ 技能卡獨立 3 格', desc: '技能卡不占核心手牌空間，發動成功後才會扣除使用次數！' },
         { title: '🏪 交換市場＆強制換牌站', desc: '可與 5 張公開市場換牌；40 格還設有「🔄 強制換牌站」，可看別隊手牌強換（無想要的也能不換）！' }
       ],
       public_tracks: [
-        { title: '🟢 綠燈・可出牌', desc: '高度相容可直接打出！單次最多出 3 張，每張得 🏆 +1 分！' },
-        { title: '🟡 黃燈・說明後可出', desc: '說出「為什麼這樣接合理」，創意連結也能開心打出得分！' },
-        { title: '🎁 卡手貼心救援', desc: '無相容牌不扣分；連續 2 次無法出牌免費贈送 1 次市場交換！' }
+        { title: '🟢 基礎最多出 2 張', desc: '每張合法出牌 +1 分！微笑樹 Lv.4 或技能卡可升至 3 張，留棒接力最好玩！' },
+        { title: '🌟 故事完成雙贏獎', desc: '完成最後一張 R 收尾再 +1 分（共 +2 分），且同書有貢獻的其他小隊各得 +1 分！' },
+        { title: '🟡 創意說明＆卡手救援', desc: '黃燈說出合理理由也能出牌；無牌可出不扣分，連 2 次贈免費市場交換！' }
       ],
       tree_and_win: [
         { title: '🌪️ 故事完成驚喜事件', desc: '每完成 1 本班級故事書就翻開 1 張校園驚喜事件（楓香大風吹、校長技能空投等），局局有反轉！' },
@@ -27310,7 +27387,7 @@ function createV6BoardController(ctx) {
   // V6.0 開局選角與策略設定彈窗（1~5 隊、16 角色自選/寶箱 3 選 1、勝利分數 5/8/12/20/自訂、低年級全基礎線開關）
   function openCharacterSelectModal() {
     let teamCount = Math.min(5, Math.max(1, ctx.state.players.length || 2));
-    let victoryScore = ctx.state.victoryScore || 8;
+    let victoryScore = ctx.state.victoryScore || 12;
     let customScore = '';
     let maxRounds = ctx.state.maxRounds ?? 15;
     let juniorMode = !!ctx.state.juniorMode;
@@ -27364,7 +27441,7 @@ function createV6BoardController(ctx) {
               </div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 開局 4 張（S+B 各 1 + 隨機 2）｜每 2 擲必進故事接龍站</span>
+              <span style="font-size:12.5px;font-weight:900;color:#4A2B18;">📖 開局 5 張（1S+2B+1I+1隨機）｜每 2 擲必進故事接龍站｜出牌 +1 / 收尾再 +1 / 共創 +1</span>
               <button type="button" class="pill-btn ${boardSize === 40 ? 'on' : ''}" data-v6-bsize="40">40 格</button>
               <button type="button" class="pill-btn ${boardSize === 24 ? 'on' : ''}" data-v6-bsize="24">24 格</button>
             </div>
@@ -27398,7 +27475,7 @@ function createV6BoardController(ctx) {
 
           <div style="display:flex;justify-content:flex-end;gap:10px;">
             <button type="button" class="btn-primary" id="v6StartStrategyGameBtn" style="font-size:16px;padding:10px 26px;">
-              🚀 發放 4 張起始手牌，開始 V6.0 策略冒險！
+              🚀 發放 5 張起始手牌（1S+2B+1I+1隨機），開始 V6.0 策略冒險！
             </button>
           </div>
         </div>
@@ -27475,16 +27552,16 @@ function createV6BoardController(ctx) {
         });
         fresh.introCompleted = true;
         fresh.introVersion = 6;
-        fresh.rulesRevision = 7;
+        fresh.rulesRevision = 8;
         fresh.charactersChosen = true;
         fresh.audioPrefs = { ...ctx.state.audioPrefs };
         Object.assign(ctx.state, fresh);
-        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 4 張起始手牌（S+B 各 1 張＋隨機 2 張），每 2 擲必進故事接龍站（目標：${victoryScore} 分）！`);
+        addLog(`🚀 V6.0 策略卡牌冒險開局！每隊已發放 5 張起始手牌（1S+2B+1I+1隨機），每 2 擲必進故事接龍站、出牌 +1 分／收尾再 +1 分／共創隊各 +1 分（目標：${victoryScore} 分）！`);
         ctx.save();
         closeModal(true);
         renderBoardView();
         ctx.audio.sfx.medalFanfare();
-        ctx.audio.speak(`全員就位！每隊已領取四張起始手牌，包含情境卡和行為卡各一張！第一位出發的是${ctx.state.players[0].name}！`);
+        ctx.audio.speak(`全員就位！每隊已領取五張起始手牌，包含一張情境卡、兩張行為卡、一張影響卡和一張隨機卡！第一位出發的是${ctx.state.players[0].name}！`);
       };
     };
     draw();
@@ -27583,7 +27660,7 @@ function createV6BoardController(ctx) {
               </span>
             </div>
             <div style="font-size:11.5px;font-weight:800;color:#6B4D35;">
-              每 2 次擲骰必走進「📖 故事接龍站」，最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張相容牌（每張 +1 分）！
+              每 2 次擲骰必進「📖 故事接龍站」，本次最多出 ${getMaxPlaysForVisitV6(ctx.state, cp)} 張（出牌 +1・收尾再 +1・共創隊各 +1）！
             </div>
           </div>
           <button type="button" id="rollDiceBtn" class="v6-roll-cta" ${isRolling || ctx.state.gameEnded ? 'disabled' : ''}>${(cp.rollsSinceStory || 0) >= 1 ? '🎯 必進故事接龍！' : '🎲 擲骰子前進！'}</button>
@@ -27658,7 +27735,7 @@ function createV6BoardController(ctx) {
         <div class="v6-panel-card">
           <div class="v6-panel-head">
             <span>👥 小隊競賽分數與技能</span>
-            <span style="font-size:11px;color:#7A5C43;">合法出牌 +1 分</span>
+            <span style="font-size:11px;color:#7A5C43;">出牌 +1｜收尾/共創 +1</span>
           </div>
           <div class="v6-players-list">
             ${ctx.state.players.map((p, idx) => {
@@ -30107,7 +30184,7 @@ function bootSBIORV6App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 7 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
+        if (parsed && parsed.version === '6.0' && parsed.rulesRevision === 8 && Array.isArray(parsed.storyTracks) && parsed.storyTracks.length === 3 && parsed.decks) {
           return parsed;
         }
       }
@@ -30116,11 +30193,11 @@ function bootSBIORV6App() {
       allCards: BASE_CARDS,
       engine,
       boardSize: 40,
-      victoryScore: 8,
+      victoryScore: 12,
       maxRounds: 15,
       juniorMode: true
     });
-    fresh.rulesRevision = 7;
+    fresh.rulesRevision = 8;
     return fresh;
   }
 
