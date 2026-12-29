@@ -13579,6 +13579,11 @@ const DECK_ICEBERG = [
 // 嚴禁完全不受限制的隨機配對，並對「單一場景專屬 I / O / R 卡」實施嚴格情境守門避免跨場景穿幫！
 
 const SCENARIO_LOCKED_CARDS = {
+  // B 行為卡專屬場景限制（午休專屬行為不可跨場接到積木、排隊等情境）
+  B41: ['S24'],                                // 一直戳同學想找他聊天（午休）
+  B42: ['S24'],                                // 敲桌哼歌吵醒旁邊同學（午休）
+  B43: ['S24'],                                // 安靜趴著閉眼慢慢數羊（午休）
+  B44: ['S24'],                                // 不打擾別人自己靜靜休息（午休）
   // I 影響卡專屬場景限制
   I04: ['S01','S03','S05','S07','S08','S13','S14','S17','S21','S23','S25','S26','S30'], // 東西散落甚至弄壞了
   I13: ['S06','S11','S17','S25','S30'],        // 小組合作卡住做不完
@@ -13820,6 +13825,8 @@ function createCompatibilityEngine(getAllCards) {
     byId,
     byCat,
     isLinked,
+    hasTagOverlap,
+    isScenarioAllowed,
     getCompatibleB,
     getCompatibleI,
     getCompatibleO,
@@ -24765,6 +24772,15 @@ function evaluateCardPlayabilityV6(cardId, track, engine, opts = {}) {
     return { status: 'playable', label: '可出牌', reason: '開啟新的校園故事情境！' };
   }
 
+  // 嚴格跨場景守門：屬於特定校園場景的專屬卡（例如午休數羊、重建城堡）不可跨接到毫不相干的情境！
+  if (sCard && typeof engine.isScenarioAllowed === 'function' && !engine.isScenarioAllowed(sCard, card)) {
+    return {
+      status: 'unplayable',
+      label: '情境不合',
+      reason: '這張卡屬於其他特定校園場景，不適合接在這個故事後面喔！'
+    };
+  }
+
   let directList = [];
   if (need === 'B') {
     directList = engine.getCompatibleB(sCard);
@@ -24794,6 +24810,21 @@ function evaluateCardPlayabilityV6(cardId, track, engine, opts = {}) {
         reason: wantValence === 'negative'
           ? '前面是衝突行為，這張正面影響卡與情境不符喔'
           : '前面是正向行為，這張負面影響卡與情境不符喔'
+      };
+    }
+  }
+
+  // 嚴格主題關聯守門：若非直接相容卡且與前面 S/B/I 完全沒有任何共同主題標籤，直接判為不適合，避免亂接不搭的情境！
+  if (typeof engine.hasTagOverlap === 'function') {
+    const totalOverlap =
+      (sCard ? engine.hasTagOverlap(sCard, card) : 0) +
+      (bCard ? engine.hasTagOverlap(bCard, card) : 0) +
+      (iCard ? engine.hasTagOverlap(iCard, card) : 0);
+    if (totalOverlap === 0 && !opts.freeExplain) {
+      return {
+        status: 'unplayable',
+        label: '情境較不搭',
+        reason: '這張卡與目前這個故事的主題關聯較弱，留給更適合的故事書吧！'
       };
     }
   }
@@ -24859,41 +24890,136 @@ function evaluateCardAcrossTracksV6(cardId, state, engine, opts = {}) {
   };
 }
 
-// 10 秒智慧提示演算法（故事接龍出牌推薦）：優先推薦能收尾完成故事書的綠燈卡 > 推進最高進度故事書的綠燈卡 > 其他綠燈卡 > 黃燈說明卡
+// 計算單張「真正高度相容（🟢 playable）」的卡片在某本故事書上的精準適配度分數與具體故事脈絡原因
+function scorePlayableCardOnTrack(card, track, trackIdx, engine) {
+  const shortCodes = ['A', 'B', 'C'];
+  const filled = Number(track?.nextSlotIndex || 0);
+  const totalSlots = Number(track?.slots?.length || 5);
+  const need = track?.slots?.[filled]?.need;
+  const isFinisher = filled === totalSlots - 1;
+
+  const findCardByNeed = (cat) => {
+    const found = track.slots.find(s => s.need === cat && s.cardId);
+    return found ? engine.byId(found.cardId) : null;
+  };
+  const sCard = findCardByNeed('S');
+  const bCard = findCardByNeed('B');
+  const iCard = findCardByNeed('I');
+  const oCards = track.slots.filter(s => s.need === 'O' && s.cardId).map(s => engine.byId(s.cardId)).filter(Boolean);
+
+  // 1. 取得該故事書的精準推薦順序（越排前面代表跟這個情境越天作之合！）
+  let directList = [];
+  if (need === 'B') directList = engine.getCompatibleB(sCard);
+  else if (need === 'I') directList = engine.getCompatibleI(sCard, bCard);
+  else if (need === 'O') directList = engine.getCompatibleO(sCard, bCard, iCard, oCards.map(c => c.id));
+  else if (need === 'R') directList = engine.getCompatibleR(sCard, bCard, iCard, oCards);
+
+  const directPos = directList.findIndex(c => c && c.id === card.id);
+  const directRankBonus = directPos >= 0 ? Math.max(8, 64 - directPos * 7) : 0;
+
+  // 2. 主題標籤精準重疊分（與 S / B / I 共有越多標籤代表情境最貼合）
+  const tagOverlapFn = typeof engine.hasTagOverlap === 'function' ? engine.hasTagOverlap : () => 0;
+  const sOverlap = sCard ? tagOverlapFn(sCard, card) : 0;
+  const bOverlap = bCard ? tagOverlapFn(bCard, card) : 0;
+  const iOverlap = iCard ? tagOverlapFn(iCard, card) : 0;
+  const linkWithS = sCard && typeof engine.isLinked === 'function' && engine.isLinked(sCard, card) ? 24 : 0;
+  const linkWithPrev =
+    (need === 'I' && bCard && engine.isLinked?.(bCard, card) ? 22 : 0) +
+    (need === 'O' && iCard && engine.isLinked?.(iCard, card) ? 18 : 0) +
+    (need === 'R' && iCard && engine.isLinked?.(iCard, card) ? 18 : 0);
+
+  const semanticFit = directRankBonus + linkWithS + linkWithPrev + sOverlap * 16 + bOverlap * 12 + iOverlap * 12;
+  const totalScore = (isFinisher ? 220 : 0) + semanticFit + filled * 12;
+
+  // 3. 產生國小低年級一聽就懂的具體故事脈絡原因
+  let coreWhy = '';
+  if (need === 'S') {
+    coreWhy = `「${track.label}」正好是空白的，放上「${card.name}」就能開啟一個全新的校園故事讓大家接龍！`;
+  } else if (need === 'B' && sCard) {
+    coreWhy = card.valence === 'positive'
+      ? `遇到「${sCard.name}」時，先用「${card.name}」最能回應這個情境、讓大家朝正向解決前進！`
+      : `面對「${sCard.name}」時，「${card.name}」是很真實常見的反應，接上去能讓大家思考接下來的影響！`;
+  } else if (need === 'I' && sCard && bCard) {
+    coreWhy = `前面在「${sCard.name}」選擇了「${bCard.name}」，最自然會帶來「${card.name}」這個結果！`;
+  } else if (need === 'O' && sCard) {
+    coreWhy = iCard
+      ? `面對「${sCard.name}」造成的「${iCard.name}」，用「${card.name}」是最貼合、最能幫忙解決問題的好辦法！`
+      : `在「${sCard.name}」的情境裡，「${card.name}」是最合適的解決選擇！`;
+  } else if (need === 'R' && sCard) {
+    coreWhy = `這是最後一步！用「${card.name}」溫暖回應「${sCard.name}」，就能圓滿完成整本故事書，還能多拿收尾和共創獎勵！`;
+  } else {
+    coreWhy = `這張卡和「${track.label}」目前的故事內容最貼切！`;
+  }
+
+  return {
+    cardId: card.id,
+    trackIdx,
+    shortCode: shortCodes[trackIdx] || String(trackIdx + 1),
+    trackLabel: track.label,
+    trackIcon: track.icon,
+    sCardName: sCard?.name || '',
+    need,
+    status: 'playable',
+    isFinisher,
+    semanticFit,
+    score: totalScore,
+    coreWhy
+  };
+}
+
+// 5 秒智慧提示演算法（嚴格只推薦真正高度相容的 🟢 綠燈卡；絕不把不適當的 🟡 黃燈勉強卡硬推給學生！）
+// - 若手牌中沒有真正適合的 🟢 綠燈卡，回傳 null（由介面溫柔告知玩家可以直接跳過，不扣分！）
+// - 若這張卡同時適合 2 本以上故事書，會精準比較出「最合適」的那一本，並產生清楚文字＋語音原因說明！
 function recommendBestPlayV6(state, playerIdx, engine) {
   const player = state?.players?.[playerIdx];
   if (!player || !Array.isArray(player.hand) || player.hand.length === 0) return null;
   const opts = { freeExplain: !!player.turnFreeExplain };
-  const shortCodes = ['A', 'B', 'C'];
   let best = null;
+  let bestCardAllPlayable = [];
 
   for (const cid of player.hand) {
+    const card = engine?.byId(cid);
+    if (!card) continue;
     const across = evaluateCardAcrossTracksV6(cid, state, engine, opts);
-    for (const t of across.perTrack) {
-      if (t.status !== 'playable' && t.status !== 'explainable') continue;
-      const track = state.storyTracks[t.trackIdx];
-      const filled = Number(track?.nextSlotIndex || 0);
-      const totalSlots = Number(track?.slots?.length || 5);
-      const isFinisher = filled === totalSlots - 1;
-      const score =
-        (isFinisher ? 200 : 0) +
-        (t.status === 'playable' ? 80 : 20) +
-        filled * 15;
-      if (!best || score > best.score) {
-        best = {
-          cardId: cid,
-          trackIdx: t.trackIdx,
-          shortCode: shortCodes[t.trackIdx] || String(t.trackIdx + 1),
-          trackLabel: t.label,
-          trackIcon: t.icon,
-          status: t.status,
-          isFinisher,
-          score
-        };
-      }
+    // 嚴格只納入 🟢 playable（真正高度相容）；絕不把勉強硬湊的 🟡 黃燈卡當成電腦推薦！
+    const playableFits = across.perTrack
+      .filter(t => t.status === 'playable')
+      .map(t => scorePlayableCardOnTrack(card, state.storyTracks[t.trackIdx], t.trackIdx, engine))
+      .sort((a, b) => b.score - a.score);
+
+    if (playableFits.length === 0) continue;
+    const topFit = playableFits[0];
+    if (!best || topFit.score > best.score) {
+      best = topFit;
+      bestCardAllPlayable = playableFits;
     }
   }
-  return best;
+
+  if (!best) return null;
+
+  const card = engine.byId(best.cardId);
+  const alsoFits = bestCardAllPlayable.slice(1);
+  let reasonText = '';
+  let speakText = '';
+
+  if (alsoFits.length > 0 && best.need !== 'S') {
+    // 同一張卡對 2 本以上「已有情境」的故事書都適合 → 明確告訴學生兩本都適合，但最推薦哪本＋原因！
+    const allBookNames = [best, ...alsoFits]
+      .map(f => `${f.trackLabel}${f.sCardName ? `（${f.sCardName}）` : ''}`)
+      .join('和');
+    reasonText = `【${card.name}】接進「${allBookNames}」都適合，但最推薦接進「${best.trackIcon} ${best.trackLabel}」！原因：${best.coreWhy}`;
+    speakText = `${card.name}接進${allBookNames}都可以，但我最推薦接進${best.trackLabel}！因為${best.coreWhy}`;
+  } else {
+    reasonText = `最推薦把【${card.name}】接進「${best.trackIcon} ${best.trackLabel}」！原因：${best.coreWhy}`;
+    speakText = `建議把${card.name}接進${best.trackLabel}！因為${best.coreWhy}`;
+  }
+
+  return {
+    ...best,
+    alsoFits,
+    reasonText,
+    speakText
+  };
 }
 
 // 10 秒智慧提示演算法（超過 8 張棄牌推薦）：優先避開目前可出牌，推薦三本書皆暫時用不到且同類重複張數最多者
@@ -27299,33 +27425,45 @@ function createV6BoardController(ctx) {
         };
       }
 
-      // 10 秒智慧出牌提示：若學生 10 秒內猶豫未決定，柔和發光推薦最佳出牌（收尾優先 > 最高進度綠燈 > 黃燈）！
+      // 5 秒智慧出牌提示：只推薦真正合適的 🟢 綠燈卡！無合適情境時直接告知玩家跳過即可；兩本都適合時比較最合適的那一本並語音說出原因！
       if (!pendingExplain) {
         armIdleHint(() => {
-          const rec = remPlays > 0 ? recommendBestPlayV6(ctx.state, playerIdx, ctx.engine) : null;
-          if (!rec) {
+          if (remPlays <= 0) {
             showModalSmartHint(
-              '這次已經出完所有能接的牌囉！點擊右下角「完成出牌」就能換下一隊出發！',
+              '這次的出牌次數已經用完囉！點右下角「完成出牌」就能換下一隊出發！',
               [{ selector: '#v6FinishPlayVisitBtn', tag: '👉 點這裡完成！' }],
-              '這次已經出完牌囉，點完成出牌換下一隊吧！'
+              '這次的出牌次數已經用完囉，點右下角完成出牌換下一隊吧！'
             );
             return;
           }
-          const rc = ctx.engine.byId(rec.cardId);
-          const finishTxt = rec.isFinisher ? '🌟 這張能直接完成整本故事書、多拿收尾獎勵！' : '';
-          const modeTxt = rec.status === 'explainable' ? '（點黃色按鈕並說出理由就能出牌）' : '';
+          const rec = recommendBestPlayV6(ctx.state, playerIdx, ctx.engine);
+          if (!rec) {
+            const skipMsg = playedThisVisit > 0
+              ? '剩下的手牌目前沒有最適合接上的情境囉！直接點右下角「完成出牌」保留手牌、換下一隊出發吧！'
+              : '目前手牌沒有最適合接上這三本故事書的情境喔！不一定要勉強出牌，直接點右下角「這次先不出牌」跳過就好（不會扣分）！';
+            const skipSpeech = playedThisVisit > 0
+              ? '剩下的手牌目前沒有最適合的情境囉，點右下角完成出牌就可以跳過保留手牌喔！'
+              : '目前手上的牌沒有最適合接上的情境，不用勉強出牌，直接點右下角這次先不出牌跳過就好囉！';
+            showModalSmartHint(
+              skipMsg,
+              [{ selector: '#v6FinishPlayVisitBtn', tag: playedThisVisit > 0 ? '👉 完成並保留手牌' : '👉 可安心跳過！' }],
+              skipSpeech
+            );
+            return;
+          }
           showModalSmartHint(
-            `試試把【${formatCardCode(rec.cardId)} ${rc?.name || ''}】接進「${rec.trackIcon} ${rec.trackLabel}」吧！${finishTxt}${modeTxt}`,
-            [
-              { selector: `[data-play-cid="${rec.cardId}"][data-play-track="${rec.trackIdx}"]`, tag: '' }
-            ],
-            `小提示，試試把${rc?.name || ''}接進${rec.trackLabel}吧！${rec.isFinisher ? '這張可以直接完成整本故事書喔！' : ''}`
+            rec.reasonText,
+            [{ selector: `[data-play-cid="${rec.cardId}"][data-play-track="${rec.trackIdx}"]`, tag: '' }],
+            rec.speakText
           );
           const recBtn = document.querySelector(`#appModalBody [data-play-cid="${rec.cardId}"][data-play-track="${rec.trackIdx}"]`);
           const recCard = recBtn && recBtn.closest ? recBtn.closest('.v6-select-card') : null;
           if (recCard) {
             recCard.classList.add('v6-hint-highlight');
-            recCard.setAttribute('data-hint-tag', rec.isFinisher ? '🌟 推薦收尾！' : '👉 推薦先出這張！');
+            const cardBadge = rec.isFinisher
+              ? '🌟 推薦收尾！'
+              : (rec.alsoFits && rec.alsoFits.length > 0 ? `⭐ 最合適接 ${rec.shortCode}！` : `👉 推薦接 ${rec.shortCode}！`);
+            recCard.setAttribute('data-hint-tag', cardBadge);
           }
         });
       }
