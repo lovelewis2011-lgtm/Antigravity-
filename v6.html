@@ -25725,9 +25725,9 @@ function createV6BoardController(ctx) {
         <div style="font-size:14.5px;font-weight:800;color:#543B2C;margin-bottom:8px;">
           「<strong>${pl.name}</strong>」抽到以下卡牌，已加入手牌（目前 ${pl.hand.length} / ${V6_HAND_LIMIT} 張）：
         </div>
-        <div class="v6-modal-cards-grid" style="justify-content:center;">
+        <div class="v6-modal-cards-grid" style="${drawn.length <= 2 ? 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px;' : 'justify-content:center;'}">
           ${drawn.map(c => `
-            <div class="v6-select-card state-playable" style="cursor:default;">
+            <div class="v6-select-card state-playable" style="cursor:default;${drawn.length <= 2 ? 'width:min(240px, 86%);' : ''}">
               <button type="button" class="v6-zoom-pill-btn" data-v6-zoom-card="${c.id}" data-v6-zoom-list="${drawn.map(x => x.id).join(',')}" title="放大檢視卡片">🔍 放大</button>
               <div class="v6-hand-card-top">
                 <span class="v6-cat-tag cat-${c.category}">${formatCardCode(c.id)}・${CAT_LABELS[c.category]}</span>
@@ -27391,7 +27391,7 @@ function createV6BoardController(ctx) {
 
           <div style="display:flex;justify-content:flex-end;gap:10px;">
             <button type="button" class="btn-primary" id="v6StartStrategyGameBtn" style="font-size:16px;padding:10px 26px;">
-              🚀 發放 5 張起始手牌，開始 V6.0 策略冒險！
+              🚀 發放 4 張起始手牌，開始 V6.0 策略冒險！
             </button>
           </div>
         </div>
